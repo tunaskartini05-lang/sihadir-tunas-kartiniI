@@ -1,0 +1,1602 @@
+
+<!DOCTYPE html>
+
+<html lang="id">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width, initial-scale=1">
+
+<meta name="referrer" content="no-referrer">
+
+<title>SIHADIR - QR Scanner TK Tunas Kartini</title>
+
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+<style>
+
+:root {
+
+  --primary: #145b70;
+  --secondary: #0891b2;
+  --green: #16a34a;
+  --red: #dc2626;
+  --background: #f0f8fc;
+  --text: #173b4a;
+
+}
+
+* {
+
+  box-sizing: border-box;
+
+}
+
+body {
+
+  margin: 0;
+  font-family: system-ui, Arial, sans-serif;
+  color: var(--text);
+  background: var(--background);
+
+}
+
+main {
+
+  max-width: 680px;
+  margin: auto;
+  padding: 18px;
+
+}
+
+header {
+
+  background: linear-gradient(
+    135deg,
+    #145b70,
+    #0891b2
+  );
+
+  padding: 28px 22px;
+  border-radius: 24px;
+  color: white;
+  text-align: center;
+
+}
+
+header h1 {
+
+  margin: 7px 0;
+  font-size: 36px;
+  letter-spacing: 3px;
+
+}
+
+header p {
+
+  margin: 7px 0;
+  font-size: 14px;
+
+}
+
+.school {
+
+  font-weight: bold;
+  font-size: 13px;
+  letter-spacing: 1px;
+
+}
+
+.card {
+
+  margin-top: 16px;
+  padding: 20px;
+  border-radius: 20px;
+  background: white;
+  box-shadow: 0 4px 20px
+    rgba(20,91,112,.07);
+
+}
+
+h2 {
+
+  font-size: 20px;
+  margin: 0 0 15px;
+
+}
+
+label {
+
+  font-size: 13px;
+  font-weight: 600;
+  display: block;
+  margin-top: 12px;
+
+}
+
+select,
+button,
+input {
+
+  width: 100%;
+  font: inherit;
+  padding: 14px;
+  margin-top: 8px;
+  border-radius: 12px;
+  border: 1px solid #d5e7ee;
+
+}
+
+select,
+input {
+
+  background: white;
+  color: var(--text);
+
+}
+
+button {
+
+  cursor: pointer;
+  font-weight: bold;
+  color: white;
+  background: var(--primary);
+  border: 0;
+
+}
+
+button:disabled {
+
+  opacity: .5;
+  cursor: not-allowed;
+
+}
+
+.green {
+
+  background: var(--green);
+
+}
+
+.red {
+
+  background: var(--red);
+
+}
+
+.secondary {
+
+  background: #e5f4f9;
+  color: #145b70;
+
+}
+
+#reader {
+
+  width: 100%;
+  min-height: 100px;
+  overflow: hidden;
+  border-radius: 16px;
+  margin-top: 16px;
+
+}
+
+#reader video {
+
+  width: 100% !important;
+  border-radius: 12px;
+
+}
+
+.camera-placeholder {
+
+  text-align: center;
+  background: #edf7fb;
+  padding: 35px 12px;
+  margin-top: 12px;
+  border-radius: 16px;
+
+}
+
+.camera-placeholder span {
+
+  font-size: 65px;
+
+}
+
+.message {
+
+  border-radius: 12px;
+  padding: 15px;
+  margin-top: 13px;
+  font-size: 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+
+}
+
+.info {
+
+  color: #075985;
+  background: #e0f2fe;
+
+}
+
+.success {
+
+  color: #166534;
+  background: #dcfce7;
+
+}
+
+.error {
+
+  color: #991b1b;
+  background: #fee2e2;
+
+}
+
+.stats {
+
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 16px;
+
+}
+
+.tile {
+
+  background: white;
+  border-radius: 18px;
+  padding: 20px;
+  text-align: center;
+
+}
+
+.tile strong {
+
+  display: block;
+  font-size: 32px;
+  color: var(--green);
+
+}
+
+.tile small {
+
+  color: #64748b;
+
+}
+
+.activity {
+
+  padding: 12px 0;
+  border-bottom: 1px solid #e4edf0;
+  font-size: 13px;
+
+}
+
+.connection {
+
+  padding: 10px;
+  text-align: center;
+  border-radius: 12px;
+  margin-top: 14px;
+  font-size: 13px;
+  font-weight: bold;
+
+}
+
+footer {
+
+  text-align: center;
+  color: #64748b;
+  font-size: 12px;
+  padding: 25px 10px;
+
+}
+
+[hidden] {
+
+  display: none !important;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<main>
+
+<header>
+
+  <div class="school">
+    🌈 TK TUNAS KARTINI
+  </div>
+
+  <h1>SIHADIR</h1>
+
+  <p>Smart QR Attendance Scanner</p>
+
+  <p id="clock"></p>
+
+</header>
+
+<div id="connection"
+class="connection info">
+
+  Menghubungkan aplikasi SIHADIR...
+
+</div>
+
+<div class="stats">
+
+  <div class="tile">
+
+    <strong id="total">0</strong>
+
+    <small>Berhasil dicatat</small>
+
+  </div>
+
+  <div class="tile">
+
+    <strong id="failed"
+    style="color:#dc2626">0</strong>
+
+    <small>Ditolak</small>
+
+  </div>
+
+</div>
+
+<section class="card">
+
+  <h2>📷 Pemindai Kehadiran</h2>
+
+  <label>Mode absensi</label>
+
+  <select id="mode">
+
+    <option value="Datang">
+      Kedatangan
+    </option>
+
+    <option value="Pulang">
+      Kepulangan
+    </option>
+
+  </select>
+
+  <label>Perangkat kamera</label>
+
+  <select id="device">
+
+    <option value="">
+
+      Kamera otomatis
+
+    </option>
+
+  </select>
+
+  <button id="detect"
+  class="secondary">
+
+    Deteksi Kamera
+
+  </button>
+
+  <div id="placeholder"
+  class="camera-placeholder">
+
+    <span>📷</span>
+
+    <h3>Kamera belum aktif</h3>
+
+    <p>
+      Tekan tombol buka kamera untuk
+      memindai kartu QR peserta didik.
+    </p>
+
+  </div>
+
+  <div id="reader" hidden></div>
+
+  <button id="start" class="green">
+
+    Buka Kamera Laptop / HP
+
+  </button>
+
+  <button id="stop" class="red" hidden>
+
+    Tutup Kamera
+
+  </button>
+
+  <button id="photo"
+  class="secondary">
+
+    Pilih Foto QR
+
+  </button>
+
+  <input id="file"
+  type="file"
+  accept="image/*"
+  hidden>
+
+  <div id="message"
+  class="message info">
+
+    Siap melakukan pemindaian.
+
+  </div>
+
+  <button id="copy"
+  class="secondary"
+  hidden>
+
+    Salin Token QR
+
+  </button>
+
+</section>
+
+<section class="card">
+
+  <h2>Aktivitas Sesi Ini</h2>
+
+  <div id="activities">
+
+    Belum ada absensi.
+
+  </div>
+
+</section>
+
+<button id="return"
+class="secondary">
+
+  Kembali ke Aplikasi SIHADIR
+
+</button>
+
+<footer>
+
+  <b>SIHADIR - TK TUNAS KARTINI</b>
+
+  <p>
+    Satu Pindai, Sejuta Kepedulian.
+  </p>
+
+</footer>
+
+</main>
+
+<script>
+
+/* =====================================================
+   KONFIGURASI
+   ===================================================== */
+
+const $ = id => document.getElementById(id);
+
+const params = new URLSearchParams(
+
+  location.hash.slice(1)
+
+);
+
+const appOrigin = params.get('origin') || '';
+
+const nonce = params.get('nonce') || '';
+
+const initialMode = params.get('mode');
+
+const trustedOrigin =
+
+  /^https:\/\/(?:[a-z0-9-]+\.)*googleusercontent\.com$/i
+
+    .test(appOrigin)
+
+  ||
+
+  appOrigin === 'https://script.google.com';
+
+
+let scanner = null;
+
+let connected = false;
+
+let busy = false;
+
+let changing = false;
+
+let lastCode = '';
+
+let lastTime = 0;
+
+let requestId = '';
+
+let responseTimer = null;
+
+let audio = null;
+
+let total = 0;
+
+let failed = 0;
+
+let activityCount = 0;
+
+let handshakeTimer = null;
+
+
+if (
+
+  ['Datang', 'Pulang'].includes(initialMode)
+
+) {
+
+  $('mode').value = initialMode;
+
+}
+
+
+/* =====================================================
+   JAM WIB
+   ===================================================== */
+
+function clock() {
+
+  $('clock').textContent =
+
+    new Intl.DateTimeFormat('id-ID', {
+
+      timeZone: 'Asia/Jakarta',
+
+      weekday: 'long',
+
+      day: 'numeric',
+
+      month: 'long',
+
+      year: 'numeric',
+
+      hour: '2-digit',
+
+      minute: '2-digit',
+
+      second: '2-digit'
+
+    }).format(new Date()) + ' WIB';
+
+}
+
+clock();
+
+setInterval(clock, 1000);
+
+
+/* =====================================================
+   STATUS DAN NOTIFIKASI
+   ===================================================== */
+
+function message(text, type) {
+
+  $('message').textContent = text;
+
+  $('message').className =
+
+    'message ' + (type || 'info');
+
+}
+
+
+function connection(text, type) {
+
+  $('connection').textContent = text;
+
+  $('connection').className =
+
+    'connection ' + type;
+
+}
+
+
+function addActivity(text, success) {
+
+  if (activityCount === 0) {
+
+    $('activities').replaceChildren();
+
+  }
+
+  activityCount++;
+
+  const div = document.createElement('div');
+
+  div.className = 'activity';
+
+  div.style.color = success
+
+    ? '#166534'
+
+    : '#991b1b';
+
+  div.textContent =
+
+    (success ? '✅ ' : '❌ ') + text;
+
+  $('activities').prepend(div);
+
+  while ($('activities').children.length > 30) {
+
+    $('activities').lastElementChild.remove();
+
+  }
+
+}
+
+
+/* =====================================================
+   KONEKSI KE APPS SCRIPT
+   ===================================================== */
+
+function connect() {
+
+  if (
+
+    !trustedOrigin ||
+
+    !nonce ||
+
+    !window.opener ||
+
+    window.opener.closed
+
+  ) {
+
+    connection(
+
+      'Scanner belum terhubung. Buka melalui aplikasi SIHADIR.',
+
+      'error'
+
+    );
+
+    return;
+
+  }
+
+  window.opener.postMessage({
+
+    type: 'SIHADIR_READY',
+
+    nonce: nonce
+
+  }, appOrigin);
+
+}
+
+
+window.addEventListener('message', function(event) {
+
+  if (
+
+    !trustedOrigin ||
+
+    event.origin !== appOrigin ||
+
+    event.source !== window.opener
+
+  ) return;
+
+
+  const data = event.data;
+
+  if (
+
+    !data ||
+
+    data.nonce !== nonce
+
+  ) return;
+
+
+  if (data.type === 'SIHADIR_CONNECTED') {
+
+    connected = true;
+
+    clearInterval(handshakeTimer);
+
+    connection(
+
+      '● Terhubung ke SIHADIR',
+
+      'success'
+
+    );
+
+    return;
+
+  }
+
+
+  if (
+
+    data.type !== 'SIHADIR_RESULT' ||
+
+    data.requestId !== requestId
+
+  ) return;
+
+
+  clearTimeout(responseTimer);
+
+  busy = false;
+
+  $('copy').hidden = true;
+
+
+  if (data.success) {
+
+    total++;
+
+    $('total').textContent = total;
+
+    message(
+
+      '✅ ABSENSI BERHASIL\n\n' +
+
+      data.message,
+
+      'success'
+
+    );
+
+    addActivity(data.message, true);
+
+    beep();
+
+  } else {
+
+    failed++;
+
+    $('failed').textContent = failed;
+
+    message(data.message, 'error');
+
+    addActivity(data.message, false);
+
+  }
+
+  requestId = '';
+
+});
+
+
+let attempts = 0;
+
+handshakeTimer = setInterval(function() {
+
+  if (connected || attempts >= 10) {
+
+    clearInterval(handshakeTimer);
+
+    if (!connected) {
+
+      connection(
+
+        'Koneksi antartab belum berhasil. Gunakan salin token jika diperlukan.',
+
+        'error'
+
+      );
+
+    }
+
+    return;
+
+  }
+
+  attempts++;
+
+  connect();
+
+}, 1000);
+
+connect();
+
+
+/* =====================================================
+   KIRIM HASIL QR
+   ===================================================== */
+
+function processQR(code) {
+
+  code = String(code || '').trim();
+
+  if (
+
+    !code ||
+
+    code.length > 200 ||
+
+    busy
+
+  ) return;
+
+
+  const now = Date.now();
+
+  if (
+
+    code === lastCode &&
+
+    now - lastTime < 7000
+
+  ) return;
+
+
+  lastCode = code;
+
+  lastTime = now;
+
+
+  if (
+
+    !connected ||
+
+    !window.opener ||
+
+    window.opener.closed
+
+  ) {
+
+    message(
+
+      'QR terbaca, tetapi aplikasi utama belum terhubung. Salin token dan tempel pada SIHADIR.',
+
+      'info'
+
+    );
+
+    $('copy').hidden = false;
+
+    return;
+
+  }
+
+
+  busy = true;
+
+  requestId = crypto.randomUUID
+
+    ? crypto.randomUUID()
+
+    : String(Date.now()) +
+
+      Math.random().toString(36);
+
+
+  message(
+
+    'QR terbaca. Menunggu validasi database...',
+
+    'info'
+
+  );
+
+
+  window.opener.postMessage({
+
+    type: 'SIHADIR_QR',
+
+    nonce: nonce,
+
+    requestId: requestId,
+
+    token: code,
+
+    mode: $('mode').value
+
+  }, appOrigin);
+
+
+  responseTimer = setTimeout(function() {
+
+    busy = false;
+
+    requestId = '';
+
+    $('copy').hidden = false;
+
+    message(
+
+      'Respons aplikasi utama belum diterima. Periksa dashboard sebelum mencoba ulang.',
+
+      'error'
+
+    );
+
+  }, 30000);
+
+}
+
+
+/* =====================================================
+   SUARA BERHASIL
+   ===================================================== */
+
+function beep() {
+
+  try {
+
+    if (!audio) return;
+
+    const oscillator = audio.createOscillator();
+
+    const gain = audio.createGain();
+
+    oscillator.connect(gain);
+
+    gain.connect(audio.destination);
+
+    oscillator.frequency.value = 880;
+
+    gain.gain.value = 0.1;
+
+    oscillator.start();
+
+    oscillator.stop(
+
+      audio.currentTime + 0.18
+
+    );
+
+    if (navigator.vibrate) {
+
+      navigator.vibrate(100);
+
+    }
+
+  } catch (error) {
+
+    console.log(error);
+
+  }
+
+}
+
+
+/* =====================================================
+   PENANGANAN ERROR KAMERA
+   ===================================================== */
+
+function cameraError(error) {
+
+  const text = error.message || String(error);
+
+  let help = '';
+
+  if (
+
+    /NotAllowedError|permission denied/i.test(text)
+
+  ) {
+
+    help =
+
+      'Izin kamera ditolak. Klik pengaturan situs pada browser dan izinkan kamera.';
+
+  } else if (
+
+    /NotFoundError|device not found/i.test(text)
+
+  ) {
+
+    help =
+
+      'Kamera tidak ditemukan. Pastikan webcam terpasang.';
+
+  } else if (
+
+    /NotReadableError|track start/i.test(text)
+
+  ) {
+
+    help =
+
+      'Kamera mungkin sedang digunakan aplikasi lain.';
+
+  } else {
+
+    help =
+
+      'Periksa kamera, koneksi HTTPS dan browser.';
+
+  }
+
+  message(
+
+    'Kamera gagal dibuka.\n\n' +
+
+    help + '\n\nDetail: ' + text,
+
+    'error'
+
+  );
+
+}
+
+
+/* =====================================================
+   DETEKSI KAMERA
+   ===================================================== */
+
+$('detect').onclick = async function() {
+
+  if (changing) return;
+
+  changing = true;
+
+  $('detect').disabled = true;
+
+  try {
+
+    if (!window.Html5Qrcode) {
+
+      throw new Error(
+
+        'Library QR gagal dimuat.'
+
+      );
+
+    }
+
+    if (!window.isSecureContext) {
+
+      throw new Error(
+
+        'Scanner harus dibuka melalui HTTPS.'
+
+      );
+
+    }
+
+    if (scanner && scanner.isScanning) {
+
+      await scanner.stop();
+
+    }
+
+    $('stop').hidden = true;
+
+    $('start').hidden = false;
+
+    $('reader').hidden = true;
+
+    $('placeholder').hidden = false;
+
+
+    const devices =
+
+      await Html5Qrcode.getCameras();
+
+
+    $('device').replaceChildren(
+
+      new Option('Kamera otomatis', '')
+
+    );
+
+
+    devices.forEach(function(device, index) {
+
+      $('device').add(
+
+        new Option(
+
+          device.label ||
+
+          'Kamera ' + (index + 1),
+
+          device.id
+
+        )
+
+      );
+
+    });
+
+
+    if (!devices.length) {
+
+      throw new Error(
+
+        'Tidak ditemukan kamera.'
+
+      );
+
+    }
+
+
+    message(
+
+      devices.length +
+
+      ' kamera ditemukan. Pilih perangkat kamera.',
+
+      'success'
+
+    );
+
+  } catch (error) {
+
+    cameraError(error);
+
+  } finally {
+
+    changing = false;
+
+    $('detect').disabled = false;
+
+  }
+
+};
+
+
+/* =====================================================
+   MEMBUKA LIVE CAMERA
+   ===================================================== */
+
+$('start').onclick = async function() {
+
+  if (changing) return;
+
+  changing = true;
+
+  $('start').disabled = true;
+
+  $('detect').disabled = true;
+
+  try {
+
+    if (!window.isSecureContext) {
+
+      throw new Error(
+
+        'Akses kamera membutuhkan HTTPS.'
+
+      );
+
+    }
+
+    if (
+
+      !navigator.mediaDevices ||
+
+      !navigator.mediaDevices.getUserMedia
+
+    ) {
+
+      throw new Error(
+
+        'Browser tidak mendukung akses kamera.'
+
+      );
+
+    }
+
+    if (!window.Html5Qrcode) {
+
+      throw new Error(
+
+        'Library pemindai QR belum dimuat.'
+
+      );
+
+    }
+
+
+    try {
+
+      audio = audio || new (
+
+        window.AudioContext ||
+
+        window.webkitAudioContext
+
+      )();
+
+      await audio.resume();
+
+    } catch (error) {
+
+      console.log(error);
+
+    }
+
+
+    $('reader').hidden = false;
+
+    $('placeholder').hidden = true;
+
+
+    scanner = scanner ||
+
+      new Html5Qrcode('reader', {
+
+        formatsToSupport: [
+
+          Html5QrcodeSupportedFormats.QR_CODE
+
+        ]
+
+      });
+
+
+    const config = {
+
+      fps: 10,
+
+      qrbox: function(width, height) {
+
+        const size = Math.floor(
+
+          Math.min(width, height) * 0.75
+
+        );
+
+        return {
+
+          width: size,
+
+          height: size
+
+        };
+
+      }
+
+    };
+
+
+    const selected = $('device').value;
+
+
+    try {
+
+      await scanner.start(
+
+        selected || {
+
+          facingMode: 'environment'
+
+        },
+
+        config,
+
+        processQR,
+
+        function() {}
+
+      );
+
+    } catch (error) {
+
+      if (
+
+        selected ||
+
+        /NotAllowedError|permission|denied/i
+
+          .test(String(error))
+
+      ) {
+
+        throw error;
+
+      }
+
+
+      await scanner.start(
+
+        {
+
+          facingMode: 'user'
+
+        },
+
+        config,
+
+        processQR,
+
+        function() {}
+
+      );
+
+    }
+
+
+    $('start').hidden = true;
+
+    $('stop').hidden = false;
+
+
+    message(
+
+      'Kamera aktif. Arahkan QR ke area pemindai.',
+
+      'success'
+
+    );
+
+  } catch (error) {
+
+    $('reader').hidden = true;
+
+    $('placeholder').hidden = false;
+
+    cameraError(error);
+
+  } finally {
+
+    changing = false;
+
+    $('start').disabled = false;
+
+    $('detect').disabled = false;
+
+  }
+
+};
+
+
+/* =====================================================
+   MENUTUP KAMERA
+   ===================================================== */
+
+$('stop').onclick = async function() {
+
+  if (changing) return;
+
+  changing = true;
+
+  $('stop').disabled = true;
+
+  try {
+
+    if (scanner && scanner.isScanning) {
+
+      await scanner.stop();
+
+    }
+
+    $('reader').hidden = true;
+
+    $('placeholder').hidden = false;
+
+    $('start').hidden = false;
+
+    $('stop').hidden = true;
+
+
+    message(
+
+      'Kamera telah ditutup.',
+
+      'info'
+
+    );
+
+  } catch (error) {
+
+    cameraError(error);
+
+  } finally {
+
+    changing = false;
+
+    $('stop').disabled = false;
+
+  }
+
+};
+
+
+$('device').onchange = function() {
+
+  if (scanner && scanner.isScanning) {
+
+    message(
+
+      'Tutup kamera, kemudian buka kembali untuk menggunakan kamera pilihan.',
+
+      'info'
+
+    );
+
+  }
+
+};
+
+
+$('mode').onchange = function() {
+
+  lastCode = '';
+
+  lastTime = 0;
+
+};
+
+
+/* =====================================================
+   SCAN DARI FOTO
+   ===================================================== */
+
+$('photo').onclick = function() {
+
+  $('file').click();
+
+};
+
+
+$('file').onchange = async function(event) {
+
+  const file = event.target.files[0];
+
+  if (!file || changing || busy) return;
+
+  changing = true;
+
+  try {
+
+    if (!window.Html5Qrcode) {
+
+      throw new Error(
+
+        'Library QR belum dimuat.'
+
+      );
+
+    }
+
+
+    if (scanner && scanner.isScanning) {
+
+      await scanner.stop();
+
+    }
+
+
+    $('start').hidden = false;
+
+    $('stop').hidden = true;
+
+    $('reader').hidden = false;
+
+    $('placeholder').hidden = true;
+
+
+    scanner = scanner ||
+
+      new Html5Qrcode('reader');
+
+
+    const result =
+
+      await scanner.scanFile(file, true);
+
+
+    processQR(result);
+
+  } catch (error) {
+
+    message(
+
+      'QR tidak berhasil dibaca. Pastikan foto jelas dan QR terlihat utuh.\n\n' +
+
+      (error.message || String(error)),
+
+      'error'
+
+    );
+
+  } finally {
+
+    changing = false;
+
+    event.target.value = '';
+
+  }
+
+};
+
+
+/* =====================================================
+   SALIN TOKEN SEBAGAI CADANGAN
+   ===================================================== */
+
+$('copy').onclick = async function() {
+
+  if (!lastCode) return;
+
+  try {
+
+    await navigator.clipboard.writeText(lastCode);
+
+    message(
+
+      'Token disalin. Tempel pada kolom token QR di aplikasi SIHADIR.',
+
+      'success'
+
+    );
+
+  } catch (error) {
+
+    window.prompt(
+
+      'Salin token QR berikut:',
+
+      lastCode
+
+    );
+
+  }
+
+};
+
+
+/* =====================================================
+   KEMBALI KE APLIKASI
+   ===================================================== */
+
+$('return').onclick = async function() {
+
+  try {
+
+    if (scanner && scanner.isScanning) {
+
+      await scanner.stop();
+
+    }
+
+  } catch (error) {
+
+    console.log(error);
+
+  }
+
+  if (window.opener && !window.opener.closed) {
+
+    window.opener.focus();
+
+    window.close();
+
+  } else {
+
+    message(
+
+      'Silakan kembali ke tab aplikasi SIHADIR.',
+
+      'info'
+
+    );
+
+  }
+
+};
+
+</script>
+
+</body>
+
+</html>
