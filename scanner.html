@@ -3558,5 +3558,1218 @@ $('openDB').onclick = async function(){
 
 </script>
 
+<!-- =====================================================
+     SIHADIR V4.1
+     BULK QR CARD EXPORT - ZIP
+     TK TUNAS KARTINI
+     ===================================================== -->
+
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+
+<style>
+
+.bulk-card{
+  background:#ffffff;
+  border:1px solid #dbe7ec;
+  border-radius:20px;
+  padding:22px;
+  margin-bottom:20px;
+}
+
+.bulk-header{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  margin-bottom:18px;
+}
+
+.bulk-icon{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:#e0f2fe;
+  border-radius:16px;
+  width:56px;
+  height:56px;
+  font-size:28px;
+  flex-shrink:0;
+}
+
+.bulk-header h2{
+  margin:0 0 5px;
+  color:#145b70;
+}
+
+.bulk-header p{
+  margin:0;
+  color:#64748b;
+  font-size:13px;
+}
+
+.bulk-stats{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+  margin:16px 0;
+}
+
+.bulk-tile{
+  padding:15px;
+  background:#f2f7fa;
+  border:1px solid #dbe7ec;
+  border-radius:14px;
+  text-align:center;
+}
+
+.bulk-tile strong{
+  display:block;
+  color:#145b70;
+  font-size:28px;
+}
+
+.bulk-tile small{
+  font-size:12px;
+}
+
+.bulk-progress{
+  background:#f1f5f9;
+  padding:17px;
+  border-radius:14px;
+  margin:15px 0;
+}
+
+.bulk-track{
+  width:100%;
+  height:12px;
+  background:#dbe7ec;
+  border-radius:20px;
+  overflow:hidden;
+  margin:12px 0;
+}
+
+.bulk-bar{
+  height:100%;
+  width:0%;
+  background:linear-gradient(
+    90deg,#0891b2,#16a34a
+  );
+  border-radius:20px;
+  transition:width .2s ease;
+}
+
+.bulk-progress-title{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  font-weight:600;
+}
+
+.bulk-current{
+  font-size:12px;
+  color:#64748b;
+  overflow-wrap:anywhere;
+}
+
+.bulk-options{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+}
+
+.bulk-note{
+  margin-top:15px;
+  font-size:12px;
+  color:#64748b;
+}
+
+.bulk-cancel{
+  background:#fee2e2;
+  color:#991b1b;
+}
+
+.bulk-ready-link{
+  display:block;
+  padding:14px;
+  text-align:center;
+  background:#dcfce7;
+  color:#166534;
+  border-radius:12px;
+  font-weight:600;
+  text-decoration:none;
+  margin:10px 0;
+}
+
+@media(max-width:600px){
+
+  .bulk-card{
+    padding:16px;
+  }
+
+  .bulk-options{
+    grid-template-columns:1fr;
+  }
+
+  .bulk-tile{
+    padding:10px 4px;
+  }
+
+  .bulk-tile strong{
+    font-size:23px;
+  }
+
+}
+
+</style>
+
+<script>
+
+(function(){
+
+  'use strict';
+
+  /* =================================================
+     01. STATE
+     ================================================= */
+
+  let exporting = false;
+
+  let cancelled = false;
+
+  let zipBlob = null;
+
+  let zipFileName = '';
+
+  let zipURL = null;
+
+
+  /* =================================================
+     02. PANEL UNDUH MASSAL
+     ================================================= */
+
+  const panel = document.createElement('section');
+
+  panel.id = 'bulkQRPanel';
+
+  panel.className = 'bulk-card';
+
+  panel.hidden = true;
+
+  panel.innerHTML = `
+
+    <div class="bulk-header">
+
+      <div class="bulk-icon">📦</div>
+
+      <div>
+
+        <h2>Unduh Kartu QR Massal</h2>
+
+        <p>
+          Unduh kartu peserta didik dan pegawai
+          sekaligus dalam satu file ZIP.
+        </p>
+
+      </div>
+
+    </div>
+
+    <div class="bulk-stats">
+
+      <div class="bulk-tile">
+
+        <strong id="bulkStudentCount">0</strong>
+
+        <small>Peserta Didik</small>
+
+      </div>
+
+      <div class="bulk-tile">
+
+        <strong id="bulkStaffCount">0</strong>
+
+        <small>Pegawai</small>
+
+      </div>
+
+      <div class="bulk-tile">
+
+        <strong id="bulkTotalCount">0</strong>
+
+        <small>Total Kartu</small>
+
+      </div>
+
+    </div>
+
+    <label>Jenis gambar yang diunduh</label>
+
+    <select id="bulkFormat">
+
+      <option value="card">
+        Kartu identitas lengkap (PNG)
+      </option>
+
+      <option value="qr">
+        QR Code saja (PNG)
+      </option>
+
+      <option value="both">
+        Kartu identitas + QR Code
+      </option>
+
+    </select>
+
+    <button id="bulkAll" class="green">
+
+      📦 Unduh Semua Kartu QR (ZIP)
+
+    </button>
+
+    <div class="bulk-options">
+
+      <button id="bulkStudents" class="secondary">
+
+        👧 Unduh Kartu Peserta Didik
+
+      </button>
+
+      <button id="bulkStaff" class="secondary">
+
+        👨‍🏫 Unduh Kartu Pegawai
+
+      </button>
+
+    </div>
+
+    <div id="bulkProgress"
+      class="bulk-progress" hidden>
+
+      <div class="bulk-progress-title">
+
+        <span id="bulkStage">
+          Menyiapkan kartu...
+        </span>
+
+        <span id="bulkPercent">0%</span>
+
+      </div>
+
+      <div class="bulk-track">
+
+        <div id="bulkBar"
+          class="bulk-bar"></div>
+
+      </div>
+
+      <div id="bulkCurrent"
+        class="bulk-current"></div>
+
+      <button id="bulkCancel"
+        class="bulk-cancel">
+
+        Batalkan Proses
+
+      </button>
+
+    </div>
+
+    <div id="bulkMsg"
+      class="message"
+      role="status"></div>
+
+    <a id="bulkReady"
+      class="bulk-ready-link"
+      hidden>
+
+      ⬇ Simpan File ZIP
+
+    </a>
+
+    <button id="bulkShare"
+      class="secondary"
+      hidden>
+
+      Bagikan / Simpan ZIP di HP
+
+    </button>
+
+    <p class="bulk-note">
+
+      Kartu dibuat menggunakan token QR asli
+      dari database SIHADIR. Hanya peserta didik
+      dan pegawai aktif yang disertakan.
+
+      Simpan file ZIP di tempat yang aman.
+
+    </p>
+
+  `;
+
+
+  /* =================================================
+     03. TEMPATKAN PANEL DI DASHBOARD
+     ================================================= */
+
+  $('homePage').append(panel);
+
+
+  /* =================================================
+     04. STATISTIK OTOMATIS
+     ================================================= */
+
+  function updateBulkStats(){
+
+    const admin = user &&
+      user.role === 'Admin';
+
+    panel.hidden = !admin;
+
+    if(!admin)return;
+
+    const students = roster.filter(item =>
+
+      item.type === 'Siswa' &&
+      item.active
+
+    );
+
+    const staff = roster.filter(item =>
+
+      item.type === 'Pegawai' &&
+      item.active
+
+    );
+
+    $('bulkStudentCount').textContent =
+      students.length;
+
+    $('bulkStaffCount').textContent =
+      staff.length;
+
+    $('bulkTotalCount').textContent =
+      students.length + staff.length;
+
+    $('bulkAll').textContent =
+
+      '📦 Unduh Semua ' +
+
+      (students.length + staff.length) +
+
+      ' Kartu QR (ZIP)';
+
+    $('bulkStudents').textContent =
+
+      '👧 Unduh ' +
+
+      students.length +
+
+      ' Kartu Siswa';
+
+    $('bulkStaff').textContent =
+
+      '👨‍🏫 Unduh ' +
+
+      staff.length +
+
+      ' Kartu Pegawai';
+
+  }
+
+
+  /* Hubungkan dengan fungsi utama V4 */
+
+  const originalLoadMembers = loadMembers;
+
+  loadMembers = async function(){
+
+    await originalLoadMembers();
+
+    updateBulkStats();
+
+  };
+
+
+  const originalLoadDashboard = loadDashboard;
+
+  loadDashboard = async function(){
+
+    await originalLoadDashboard();
+
+    updateBulkStats();
+
+  };
+
+
+  /* =================================================
+     05. PENGATURAN PROGRESS
+     ================================================= */
+
+  function progress(percent,stage,detail){
+
+    const value = Math.max(
+      0,Math.min(100,Math.floor(percent))
+    );
+
+    $('bulkProgress').hidden = false;
+
+    $('bulkBar').style.width = value+'%';
+
+    $('bulkPercent').textContent =
+      value+'%';
+
+    $('bulkStage').textContent =
+      stage || '';
+
+    $('bulkCurrent').textContent =
+      detail || '';
+
+  }
+
+
+  function toggleButtons(disabled){
+
+    [
+      'bulkAll',
+      'bulkStudents',
+      'bulkStaff',
+      'bulkFormat'
+    ].forEach(id => {
+
+      $(id).disabled = disabled;
+
+    });
+
+  }
+
+
+  function releaseZIP(){
+
+    if(zipURL){
+
+      URL.revokeObjectURL(zipURL);
+
+      zipURL = null;
+
+    }
+
+    zipBlob = null;
+
+    zipFileName = '';
+
+    $('bulkReady').removeAttribute('href');
+
+    $('bulkReady').hidden = true;
+
+    $('bulkShare').hidden = true;
+
+  }
+
+
+  /* =================================================
+     06. NAMA FILE
+     ================================================= */
+
+  function safeName(value){
+
+    return String(value || '')
+
+      .normalize('NFKD')
+
+      .replace(/[^a-zA-Z0-9_-]/g,'_')
+
+      .replace(/_+/g,'_')
+
+      .replace(/^_|_$/g,'');
+
+  }
+
+
+  function dateStamp(){
+
+    return new Intl.DateTimeFormat('en-CA',{
+
+      timeZone:'Asia/Jakarta',
+
+      year:'numeric',
+
+      month:'2-digit',
+
+      day:'2-digit'
+
+    }).format(new Date())
+
+      .replace(/[^0-9]/g,'');
+
+  }
+
+
+  function waitForUI(){
+
+    return new Promise(resolve => {
+
+      setTimeout(resolve,0);
+
+    });
+
+  }
+
+
+  function ensureActive(activeSession){
+
+    if(
+
+      cancelled ||
+
+      !session ||
+
+      session !== activeSession ||
+
+      !user ||
+
+      user.role !== 'Admin'
+
+    ){
+
+      throw new Error('EXPORT_CANCELLED');
+
+    }
+
+  }
+
+
+  /* =================================================
+     07. GENERATOR ZIP MASSAL
+     ================================================= */
+
+  async function exportCards(type){
+
+    if(exporting)return;
+
+    if(!user || user.role !== 'Admin'){
+
+      notify(
+
+        'bulkMsg',
+
+        'Fitur ini khusus administrator.',
+
+        'error'
+
+      );
+
+      return;
+
+    }
+
+    if(!window.JSZip){
+
+      notify(
+
+        'bulkMsg',
+
+        'Library ZIP gagal dimuat. '+
+        'Periksa internet dan refresh halaman.',
+
+        'error'
+
+      );
+
+      return;
+
+    }
+
+    exporting = true;
+
+    cancelled = false;
+
+    const activeSession = session;
+
+    const format = $('bulkFormat').value;
+
+    toggleButtons(true);
+
+    releaseZIP();
+
+    $('bulkCancel').disabled = false;
+
+    $('bulkMsg').textContent = '';
+
+    progress(
+
+      0,
+
+      'Menyiapkan data...',
+
+      'Mengambil master data terbaru dari server.'
+
+    );
+
+    try{
+
+      /* Ambil data terbaru agar tidak memakai
+         token QR atau jabatan yang sudah berubah. */
+
+      const freshRoster = await api('members');
+
+      ensureActive(activeSession);
+
+      roster = freshRoster;
+
+      updateBulkStats();
+
+      const members = freshRoster.filter(item =>
+
+        item.active &&
+
+        (!type || item.type === type)
+
+      ).sort((a,b) =>
+
+        a.type.localeCompare(b.type) ||
+
+        a.id.localeCompare(b.id)
+
+      );
+
+      if(!members.length){
+
+        throw new Error(
+
+          'Tidak ada data aktif untuk diunduh.'
+
+        );
+
+      }
+
+      const invalid = members.filter(
+
+        item => !item.token
+
+      );
+
+      if(invalid.length){
+
+        throw new Error(
+
+          'Token QR belum tersedia untuk: '+
+
+          invalid.map(item => item.name).join(', ')
+
+        );
+
+      }
+
+      /* Buat ZIP di perangkat pengguna. */
+
+      const zip = new JSZip();
+
+      let imageCount = 0;
+
+      for(let i=0;i<members.length;i++){
+
+        ensureActive(activeSession);
+
+        const item = members[i];
+
+        progress(
+
+          (i/members.length)*90,
+
+          'Membuat kartu '+(i+1)+
+
+          ' dari '+members.length,
+
+          item.name
+
+        );
+
+        await waitForUI();
+
+        const folderName =
+
+          item.type === 'Siswa'
+
+            ? '01 - Peserta Didik'
+
+            : '02 - Pegawai';
+
+        const folder = zip.folder(folderName);
+
+        const filename =
+
+          item.id+'_'+safeName(item.name);
+
+        /* Memakai generator QR asli V4. */
+
+        const qrCanvas = makeQR(item.token);
+
+        let cardCanvas = null;
+
+        if(format === 'card' || format === 'both'){
+
+          cardCanvas = buildCard(item,qrCanvas);
+
+          const cardBlob = await toBlob(cardCanvas);
+
+          ensureActive(activeSession);
+
+          folder.file(
+
+            'KARTU_'+filename+'.png',
+
+            await cardBlob.arrayBuffer()
+
+          );
+
+          imageCount++;
+
+        }
+
+        if(format === 'qr' || format === 'both'){
+
+          const qrBlob = await toBlob(qrCanvas);
+
+          ensureActive(activeSession);
+
+          folder.file(
+
+            'QR_'+filename+'.png',
+
+            await qrBlob.arrayBuffer()
+
+          );
+
+          imageCount++;
+
+        }
+
+        /* Bebaskan buffer canvas untuk mengurangi
+           penggunaan RAM, khususnya pada HP. */
+
+        qrCanvas.width = 1;
+
+        qrCanvas.height = 1;
+
+        if(cardCanvas){
+
+          cardCanvas.width = 1;
+
+          cardCanvas.height = 1;
+
+        }
+
+        progress(
+
+          ((i+1)/members.length)*90,
+
+          (i+1)+' dari '+members.length+
+
+          ' identitas selesai',
+
+          item.name
+
+        );
+
+        await waitForUI();
+
+      }
+
+
+      /* =================================================
+         08. INFORMASI DALAM ZIP
+         ================================================= */
+
+      const studentCount = members.filter(
+
+        item => item.type === 'Siswa'
+
+      ).length;
+
+      const staffCount = members.filter(
+
+        item => item.type === 'Pegawai'
+
+      ).length;
+
+      const readme = [
+
+        'SIHADIR - TK TUNAS KARTINI',
+
+        'EKSPOR KARTU QR MASSAL',
+
+        '',
+
+        'Tanggal ekspor: '+
+
+          new Date().toLocaleString('id-ID',{
+
+            timeZone:'Asia/Jakarta'
+
+          })+' WIB',
+
+        '',
+
+        'Jumlah peserta didik: '+studentCount,
+
+        'Jumlah pegawai: '+staffCount,
+
+        'Total identitas: '+members.length,
+
+        'Total gambar PNG: '+imageCount,
+
+        '',
+
+        'Kartu identitas: 1080 x 1440 piksel',
+
+        'QR Code: 800 x 800 piksel',
+
+        '',
+
+        'PETUNJUK:',
+
+        '1. Ekstrak seluruh isi file ZIP.',
+
+        '2. Pilih kartu sesuai nama pemilik.',
+
+        '3. Cetak atau simpan kartu pada HP.',
+
+        '4. Pindai QR melalui aplikasi SIHADIR.',
+
+        '',
+
+        'PERHATIAN:',
+
+        'Kartu bersifat pribadi.',
+
+        'Jangan membagikan kartu kepada pihak lain.',
+
+        'QR memakai token absensi asli.',
+
+        'Token tidak diubah oleh proses ekspor.'
+
+      ].join('\r\n');
+
+      zip.file('PETUNJUK.txt',readme);
+
+      ensureActive(activeSession);
+
+      progress(
+
+        90,
+
+        'Menyusun file ZIP...',
+
+        'Menggabungkan seluruh gambar.'
+
+      );
+
+      await waitForUI();
+
+
+      /* =================================================
+         09. KOMPRESI DAN DOWNLOAD
+         ================================================= */
+
+      const result = await zip.generateAsync({
+
+        type:'blob',
+
+        compression:'STORE',
+
+        mimeType:'application/zip'
+
+      },function(metadata){
+
+        ensureActive(activeSession);
+
+        progress(
+
+          90+(metadata.percent*.1),
+
+          'Menyusun file ZIP...',
+
+          'Menyelesaikan arsip.'
+
+        );
+
+      });
+
+      ensureActive(activeSession);
+
+      const category =
+
+        type === 'Siswa'
+
+          ? 'SISWA'
+
+          : type === 'Pegawai'
+
+            ? 'PEGAWAI'
+
+            : 'LENGKAP';
+
+      zipFileName =
+
+        'SIHADIR_KARTU_QR_'+
+
+        category+'_'+
+
+        members.length+'_ORANG_'+
+
+        dateStamp()+'.zip';
+
+      zipBlob = result;
+
+      zipURL = URL.createObjectURL(zipBlob);
+
+      $('bulkReady').href = zipURL;
+
+      $('bulkReady').download = zipFileName;
+
+      $('bulkReady').hidden = false;
+
+      $('bulkShare').hidden = false;
+
+      progress(
+
+        100,
+
+        'File ZIP berhasil dibuat',
+
+        members.length+' identitas • '+
+
+        imageCount+' gambar PNG'
+
+      );
+
+      const sizeMB = (
+
+        zipBlob.size/(1024*1024)
+
+      ).toFixed(2);
+
+      notify(
+
+        'bulkMsg',
+
+        '✅ FILE ZIP SIAP DIUNDUH\n\n'+
+
+        'Peserta didik: '+studentCount+'\n'+
+
+        'Pegawai: '+staffCount+'\n'+
+
+        'Total identitas: '+members.length+'\n'+
+
+        'Total gambar: '+imageCount+'\n'+
+
+        'Ukuran file: '+sizeMB+' MB\n\n'+
+
+        'Jika unduhan otomatis tidak muncul, '+
+
+        'tekan tombol Simpan File ZIP.',
+
+        'success'
+
+      );
+
+      /* Coba unduh otomatis. Tombol simpan
+         tetap tersedia jika browser memblokirnya. */
+
+      $('bulkReady').click();
+
+    }catch(error){
+
+      releaseZIP();
+
+      $('bulkProgress').hidden = true;
+
+      if(
+
+        cancelled ||
+
+        error.message === 'EXPORT_CANCELLED'
+
+      ){
+
+        if(session === activeSession){
+
+          notify(
+
+            'bulkMsg',
+
+            'Proses pembuatan ZIP dibatalkan.',
+
+            'info'
+
+          );
+
+        }
+
+      }else if(session === activeSession){
+
+        notify(
+
+          'bulkMsg',
+
+          'Gagal membuat ZIP: '+
+
+          (error.message || String(error)),
+
+          'error'
+
+        );
+
+      }
+
+    }finally{
+
+      exporting = false;
+
+      cancelled = false;
+
+      toggleButtons(false);
+
+      $('bulkCancel').disabled = true;
+
+    }
+
+  }
+
+
+  /* =================================================
+     10. TOMBOL EKSPOR
+     ================================================= */
+
+  $('bulkAll').onclick = function(){
+
+    exportCards('');
+
+  };
+
+
+  $('bulkStudents').onclick = function(){
+
+    exportCards('Siswa');
+
+  };
+
+
+  $('bulkStaff').onclick = function(){
+
+    exportCards('Pegawai');
+
+  };
+
+
+  $('bulkCancel').onclick = function(){
+
+    if(!exporting)return;
+
+    cancelled = true;
+
+    $('bulkCancel').disabled = true;
+
+    $('bulkStage').textContent =
+
+      'Membatalkan proses...';
+
+  };
+
+
+  /* =================================================
+     11. SIMPAN DAN BAGIKAN MELALUI HP
+     ================================================= */
+
+  $('bulkShare').onclick = async function(){
+
+    if(
+
+      !zipBlob ||
+
+      !user ||
+
+      user.role !== 'Admin'
+
+    )return;
+
+    try{
+
+      const file = new File(
+
+        [zipBlob],
+
+        zipFileName,
+
+        {type:'application/zip'}
+
+      );
+
+      if(
+
+        navigator.share &&
+
+        navigator.canShare &&
+
+        navigator.canShare({files:[file]})
+
+      ){
+
+        await navigator.share({
+
+          title:'Kartu QR TK Tunas Kartini',
+
+          files:[file]
+
+        });
+
+      }else{
+
+        $('bulkReady').click();
+
+      }
+
+    }catch(error){
+
+      if(error.name !== 'AbortError'){
+
+        $('bulkReady').click();
+
+      }
+
+    }
+
+  };
+
+
+  /* =================================================
+     12. BERSIHKAN DATA SAAT LOGOUT
+     ================================================= */
+
+  const originalLogout = $('logout').onclick;
+
+  $('logout').onclick = async function(){
+
+    cancelled = true;
+
+    releaseZIP();
+
+    panel.hidden = true;
+
+    $('bulkProgress').hidden = true;
+
+    $('bulkMsg').textContent = '';
+
+    await originalLogout();
+
+  };
+
+
+  updateBulkStats();
+
+})();
+
+</script>
+<!-- END SIHADIR V4.1 BULK QR EXPORT -->
+
 </body>
 </html>
