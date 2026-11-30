@@ -1,6 +1,5 @@
 
 <!DOCTYPE html>
-
 <html lang="id">
 
 <head>
@@ -8,13 +7,15 @@
 <meta charset="UTF-8">
 
 <meta name="viewport"
-content="width=device-width, initial-scale=1">
+content="width=device-width,initial-scale=1">
 
 <meta name="referrer" content="no-referrer">
 
-<title>SIHADIR - QR Scanner TK Tunas Kartini</title>
+<title>SIHADIR - TK Tunas Kartini</title>
 
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 
 <style>
 
@@ -22,10 +23,12 @@ content="width=device-width, initial-scale=1">
 
   --primary: #145b70;
   --secondary: #0891b2;
+  --background: #f2f7fa;
+  --text: #173b4a;
   --green: #16a34a;
   --red: #dc2626;
-  --background: #f0f8fc;
-  --text: #173b4a;
+  --border: #dbe7ec;
+  --white: #ffffff;
 
 }
 
@@ -35,41 +38,46 @@ content="width=device-width, initial-scale=1">
 
 }
 
+[hidden] {
+
+  display: none !important;
+
+}
+
 body {
 
   margin: 0;
   font-family: system-ui, Arial, sans-serif;
-  color: var(--text);
   background: var(--background);
+  color: var(--text);
+  font-size: 14px;
 
 }
 
 main {
 
-  max-width: 680px;
+  max-width: 1150px;
   margin: auto;
-  padding: 18px;
+  padding: 20px;
 
 }
 
 header {
 
   background: linear-gradient(
-    135deg,
-    #145b70,
-    #0891b2
+    135deg,#145b70,#0891b2
   );
 
-  padding: 28px 22px;
-  border-radius: 24px;
   color: white;
-  text-align: center;
+  padding: 28px;
+  border-radius: 24px;
+  margin-bottom: 20px;
 
 }
 
 header h1 {
 
-  margin: 7px 0;
+  margin: 8px 0;
   font-size: 36px;
   letter-spacing: 3px;
 
@@ -78,73 +86,104 @@ header h1 {
 header p {
 
   margin: 7px 0;
-  font-size: 14px;
 
 }
 
-.school {
+header small {
 
-  font-weight: bold;
-  font-size: 13px;
   letter-spacing: 1px;
-
-}
-
-.card {
-
-  margin-top: 16px;
-  padding: 20px;
-  border-radius: 20px;
-  background: white;
-  box-shadow: 0 4px 20px
-    rgba(20,91,112,.07);
 
 }
 
 h2 {
 
-  font-size: 20px;
-  margin: 0 0 15px;
+  margin: 0 0 16px;
+  font-size: 22px;
+
+}
+
+h3 {
+
+  font-size: 17px;
+
+}
+
+p {
+
+  line-height: 1.6;
+
+}
+
+.card {
+
+  background: white;
+  padding: 23px;
+  border-radius: 20px;
+  margin-bottom: 18px;
+  border: 1px solid var(--border);
+  box-shadow: 0 5px 20px
+    rgba(20,91,112,.04);
+
+}
+
+.login-card {
+
+  max-width: 460px;
+  margin: 35px auto;
 
 }
 
 label {
 
-  font-size: 13px;
-  font-weight: 600;
   display: block;
   margin-top: 12px;
+  font-size: 13px;
+  font-weight: 600;
 
 }
 
+input,
 select,
-button,
-input {
+button {
 
-  width: 100%;
   font: inherit;
-  padding: 14px;
-  margin-top: 8px;
-  border-radius: 12px;
-  border: 1px solid #d5e7ee;
+  width: 100%;
+  padding: 13px 15px;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  margin: 6px 0;
 
 }
 
-select,
-input {
+input,
+select {
 
   background: white;
   color: var(--text);
 
 }
 
+input:focus,
+select:focus {
+
+  outline: 2px solid #b5e4ee;
+  border-color: var(--secondary);
+
+}
+
 button {
 
   cursor: pointer;
-  font-weight: bold;
   color: white;
   background: var(--primary);
-  border: 0;
+  border: none;
+  font-weight: 650;
+
+}
+
+button:hover {
+
+  opacity: .9;
 
 }
 
@@ -155,32 +194,128 @@ button:disabled {
 
 }
 
+.secondary {
+
+  background: #e8f3f7;
+  color: var(--primary);
+
+}
+
 .green {
 
   background: var(--green);
 
 }
 
-.red {
+.danger {
 
   background: var(--red);
 
 }
 
-.secondary {
+.flex {
 
-  background: #e5f4f9;
-  color: #145b70;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+
+}
+
+.flex > * {
+
+  flex: 1;
+
+}
+
+nav {
+
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+
+}
+
+nav button {
+
+  flex: 1;
+  min-width: 100px;
+  background: white;
+  color: var(--primary);
+  border: 1px solid var(--border);
+
+}
+
+nav button.selected {
+
+  background: var(--primary);
+  color: white;
+
+}
+
+.stats {
+
+  display: grid;
+  grid-template-columns:
+    repeat(auto-fit,minmax(120px,1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+
+}
+
+.tile {
+
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  padding: 19px;
+
+}
+
+.tile b {
+
+  display: block;
+  font-size: 30px;
+  margin-bottom: 6px;
+
+}
+
+.tile small {
+
+  color: #64748b;
+
+}
+
+.camera-panel {
+
+  background: #eaf5f9;
+  border: 1px solid #d2e7ef;
+  padding: 18px;
+  border-radius: 18px;
+
+}
+
+.camera-placeholder {
+
+  text-align: center;
+  padding: 35px 15px;
+
+}
+
+.camera-placeholder span {
+
+  font-size: 62px;
 
 }
 
 #reader {
 
+  max-width: 650px;
   width: 100%;
-  min-height: 100px;
+  margin: 15px auto;
   overflow: hidden;
-  border-radius: 16px;
-  margin-top: 16px;
+  border-radius: 15px;
 
 }
 
@@ -191,117 +326,272 @@ button:disabled {
 
 }
 
-.camera-placeholder {
-
-  text-align: center;
-  background: #edf7fb;
-  padding: 35px 12px;
-  margin-top: 12px;
-  border-radius: 16px;
-
-}
-
-.camera-placeholder span {
-
-  font-size: 65px;
-
-}
-
 .message {
 
+  margin: 12px 0;
+  padding: 14px;
   border-radius: 12px;
-  padding: 15px;
-  margin-top: 13px;
-  font-size: 14px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 
 }
 
+.message:empty {
+
+  display: none;
+
+}
+
 .info {
 
-  color: #075985;
   background: #e0f2fe;
+  color: #075985;
 
 }
 
 .success {
 
-  color: #166534;
   background: #dcfce7;
+  color: #166534;
 
 }
 
 .error {
 
-  color: #991b1b;
   background: #fee2e2;
+  color: #991b1b;
 
 }
 
-.stats {
+.scroll {
 
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  margin-top: 16px;
+  overflow-x: auto;
 
 }
 
-.tile {
+table {
 
-  background: white;
-  border-radius: 18px;
-  padding: 20px;
-  text-align: center;
+  width: 100%;
+  border-collapse: collapse;
 
 }
 
-.tile strong {
+th,td {
+
+  text-align: left;
+  padding: 12px 10px;
+  font-size: 13px;
+  border-bottom: 1px solid #e3edf0;
+
+}
+
+th {
+
+  background: #eff7fa;
+  color: var(--primary);
+  white-space: nowrap;
+
+}
+
+td button {
+
+  font-size: 12px;
+  padding: 9px;
+
+}
+
+.badge {
+
+  display: inline-block;
+  padding: 6px 10px;
+  border-radius: 20px;
+  background: #eef2f6;
+  font-size: 12px;
+
+}
+
+.badge.hadir {
+
+  background: #dcfce7;
+  color: #166534;
+
+}
+
+.badge.sakit {
+
+  background: #fff7ed;
+  color: #c2410c;
+
+}
+
+.badge.izin {
+
+  background: #fef3c7;
+  color: #92400e;
+
+}
+
+.badge.alfa {
+
+  background: #fee2e2;
+  color: #991b1b;
+
+}
+
+#wa {
 
   display: block;
-  font-size: 32px;
-  color: var(--green);
-
-}
-
-.tile small {
-
-  color: #64748b;
-
-}
-
-.activity {
-
-  padding: 12px 0;
-  border-bottom: 1px solid #e4edf0;
-  font-size: 13px;
-
-}
-
-.connection {
-
-  padding: 10px;
+  background: #16a34a;
   text-align: center;
+  padding: 14px;
+  color: white;
+  font-weight: 600;
+  text-decoration: none;
   border-radius: 12px;
-  margin-top: 14px;
-  font-size: 13px;
-  font-weight: bold;
+
+}
+
+#studentCard {
+
+  max-width: 350px;
+  margin: 20px auto;
+  padding: 25px;
+  border-radius: 25px;
+  border: 3px dashed #dba84b;
+  background: linear-gradient(
+    145deg,#fff0bd,#e0f6ff
+  );
+  text-align: center;
+
+}
+
+#studentCard h3 {
+
+  overflow-wrap: anywhere;
+
+}
+
+#qr {
+
+  background: white;
+  padding: 20px;
+  display: inline-block;
+  border-radius: 12px;
+
+}
+
+#qr img,
+#qr canvas {
+
+  display: block;
+  margin: auto;
+
+}
+
+.decor {
+
+  font-size: 26px;
+  letter-spacing: 7px;
 
 }
 
 footer {
 
-  text-align: center;
-  color: #64748b;
-  font-size: 12px;
   padding: 25px 10px;
+  text-align: center;
+  font-size: 12px;
+  color: #64748b;
 
 }
 
-[hidden] {
+a {
 
-  display: none !important;
+  color: var(--primary);
+
+}
+
+hr {
+
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 25px 0;
+
+}
+
+@media(max-width:600px) {
+
+  main {
+
+    padding: 12px;
+
+  }
+
+  header {
+
+    padding: 22px;
+
+  }
+
+  header h1 {
+
+    font-size: 30px;
+
+  }
+
+  .card {
+
+    padding: 16px;
+
+  }
+
+  .stats {
+
+    grid-template-columns:
+      repeat(2,1fr);
+
+  }
+
+  nav button {
+
+    min-width: 85px;
+    font-size: 12px;
+
+  }
+
+}
+
+@media print {
+
+  body {
+
+    background: white;
+
+  }
+
+  body * {
+
+    visibility: hidden;
+
+  }
+
+  #studentCard,
+  #studentCard * {
+
+    visibility: visible;
+
+  }
+
+  #studentCard {
+
+    position: absolute;
+    top: 0;
+    left: 0;
+    margin: 0;
+    width: 85mm;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+
+  }
 
 }
 
@@ -315,166 +605,781 @@ footer {
 
 <header>
 
-  <div class="school">
-    🌈 TK TUNAS KARTINI
-  </div>
+  <small>🌈 TK TUNAS KARTINI</small>
 
   <h1>SIHADIR</h1>
 
-  <p>Smart QR Attendance Scanner</p>
+  <p>
+    Sistem Informasi Kehadiran Peserta Didik
+  </p>
 
   <p id="clock"></p>
 
 </header>
 
-<div id="connection"
-class="connection info">
+<!-- ==========================================
+     HALAMAN LOGIN
+     ========================================== -->
 
-  Menghubungkan aplikasi SIHADIR...
+<section id="loginPage" class="card login-card">
 
-</div>
+  <h2>Selamat Datang 👋</h2>
 
-<div class="stats">
+  <p>
+    Masuk untuk mengelola kehadiran
+    peserta didik TK Tunas Kartini.
+  </p>
 
-  <div class="tile">
+  <details id="configPanel">
 
-    <strong id="total">0</strong>
+    <summary>⚙️ Konfigurasi koneksi</summary>
 
-    <small>Berhasil dicatat</small>
+    <label>URL Google Apps Script</label>
 
-  </div>
+    <input
+      type="url"
+      id="apiInput"
+      placeholder="https://script.google.com/macros/s/.../exec">
 
-  <div class="tile">
+    <button
+      id="saveApi"
+      class="secondary">
 
-    <strong id="failed"
-    style="color:#dc2626">0</strong>
+      Simpan Koneksi API
 
-    <small>Ditolak</small>
+    </button>
 
-  </div>
+  </details>
 
-</div>
+  <form id="loginForm">
 
-<section class="card">
+    <label>Username</label>
 
-  <h2>📷 Pemindai Kehadiran</h2>
+    <input
+      id="username"
+      autocomplete="username"
+      required
+      placeholder="Masukkan username">
 
-  <label>Mode absensi</label>
+    <label>Password</label>
 
-  <select id="mode">
+    <input
+      type="password"
+      id="password"
+      autocomplete="current-password"
+      required
+      placeholder="Masukkan password">
 
-    <option value="Datang">
-      Kedatangan
-    </option>
+    <button id="loginButton">
 
-    <option value="Pulang">
-      Kepulangan
-    </option>
+      Masuk ke SIHADIR
 
-  </select>
+    </button>
 
-  <label>Perangkat kamera</label>
+  </form>
 
-  <select id="device">
-
-    <option value="">
-
-      Kamera otomatis
-
-    </option>
-
-  </select>
-
-  <button id="detect"
-  class="secondary">
-
-    Deteksi Kamera
-
-  </button>
-
-  <div id="placeholder"
-  class="camera-placeholder">
-
-    <span>📷</span>
-
-    <h3>Kamera belum aktif</h3>
-
-    <p>
-      Tekan tombol buka kamera untuk
-      memindai kartu QR peserta didik.
-    </p>
-
-  </div>
-
-  <div id="reader" hidden></div>
-
-  <button id="start" class="green">
-
-    Buka Kamera Laptop / HP
-
-  </button>
-
-  <button id="stop" class="red" hidden>
-
-    Tutup Kamera
-
-  </button>
-
-  <button id="photo"
-  class="secondary">
-
-    Pilih Foto QR
-
-  </button>
-
-  <input id="file"
-  type="file"
-  accept="image/*"
-  hidden>
-
-  <div id="message"
-  class="message info">
-
-    Siap melakukan pemindaian.
-
-  </div>
-
-  <button id="copy"
-  class="secondary"
-  hidden>
-
-    Salin Token QR
-
-  </button>
-
-</section>
-
-<section class="card">
-
-  <h2>Aktivitas Sesi Ini</h2>
-
-  <div id="activities">
-
-    Belum ada absensi.
-
+  <div
+    id="loginMsg"
+    class="message"
+    role="status">
   </div>
 
 </section>
 
-<button id="return"
-class="secondary">
+<!-- ==========================================
+     APLIKASI UTAMA
+     ========================================== -->
 
-  Kembali ke Aplikasi SIHADIR
+<div id="app" hidden>
 
-</button>
+  <div class="card flex">
+
+    <div>
+
+      <strong id="welcome"></strong>
+
+      <p id="role"></p>
+
+    </div>
+
+    <button
+      id="logout"
+      class="secondary">
+
+      Keluar
+
+    </button>
+
+  </div>
+
+  <nav>
+
+    <button data-page="dashboardPage">
+
+      🏠 Beranda
+
+    </button>
+
+    <button data-page="attendancePage">
+
+      📷 Absensi
+
+    </button>
+
+    <button data-page="studentPage">
+
+      👧 Siswa
+
+    </button>
+
+    <button data-page="reportPage">
+
+      📊 Laporan
+
+    </button>
+
+    <button data-page="settingsPage">
+
+      ⚙️ Pengaturan
+
+    </button>
+
+  </nav>
+
+  <div
+    id="globalMsg"
+    class="message"
+    role="status">
+  </div>
+
+  <!-- DASHBOARD -->
+
+  <div id="dashboardPage" class="page">
+
+    <h2>Kehadiran Hari Ini</h2>
+
+    <div id="stats" class="stats"></div>
+
+    <section class="card">
+
+      <h2>Rekap Peserta Didik</h2>
+
+      <button
+        id="refresh"
+        class="secondary">
+
+        Perbarui Data
+
+      </button>
+
+      <div class="scroll">
+
+        <table>
+
+          <thead>
+
+            <tr>
+
+              <th>Nama</th>
+
+              <th>Status</th>
+
+              <th>Datang</th>
+
+              <th>Pulang</th>
+
+            </tr>
+
+          </thead>
+
+          <tbody id="dailyList"></tbody>
+
+        </table>
+
+      </div>
+
+    </section>
+
+  </div>
+
+  <!-- ABSENSI -->
+
+  <div
+    id="attendancePage"
+    class="page"
+    hidden>
+
+    <section class="card">
+
+      <h2>📷 Absensi Peserta Didik</h2>
+
+      <label>Mode absensi</label>
+
+      <select id="mode">
+
+        <option value="Datang">
+
+          Kedatangan
+
+        </option>
+
+        <option value="Pulang">
+
+          Kepulangan
+
+        </option>
+
+        <option value="Izin">Izin</option>
+
+        <option value="Sakit">Sakit</option>
+
+        <option value="Alfa">Alfa</option>
+
+      </select>
+
+      <div class="camera-panel">
+
+        <label>Pilih kamera</label>
+
+        <select id="device">
+
+          <option value="">
+
+            Kamera otomatis
+
+          </option>
+
+        </select>
+
+        <button
+          id="detect"
+          class="secondary">
+
+          Deteksi Perangkat Kamera
+
+        </button>
+
+        <div
+          id="placeholder"
+          class="camera-placeholder">
+
+          <span>📷</span>
+
+          <h3>Kamera belum aktif</h3>
+
+          <p>
+
+            Gunakan webcam laptop
+            atau kamera HP.
+
+          </p>
+
+        </div>
+
+        <div id="reader" hidden></div>
+
+        <button
+          id="start"
+          class="green">
+
+          Buka Kamera Laptop / HP
+
+        </button>
+
+        <button
+          id="stop"
+          class="danger"
+          hidden>
+
+          Tutup Kamera
+
+        </button>
+
+        <button
+          id="photo"
+          class="secondary">
+
+          Pilih Foto QR
+
+        </button>
+
+        <input
+          type="file"
+          id="file"
+          accept="image/*"
+          hidden>
+
+      </div>
+
+      <div
+        id="scanMsg"
+        class="message"
+        role="status">
+      </div>
+
+      <a
+        id="wa"
+        target="_blank"
+        rel="noopener"
+        hidden>
+
+        Kirim WhatsApp Orang Tua
+
+      </a>
+
+      <hr>
+
+      <h2>Absensi Manual</h2>
+
+      <label>Peserta didik</label>
+
+      <select id="manualStudent">
+
+        <option value="">
+
+          Pilih peserta didik
+
+        </option>
+
+      </select>
+
+      <label>Catatan</label>
+
+      <input
+        id="note"
+        maxlength="300"
+        placeholder="Opsional">
+
+      <button id="manual">
+
+        Simpan Absensi Manual
+
+      </button>
+
+      <details>
+
+        <summary>
+
+          Masukkan token QR secara manual
+
+        </summary>
+
+        <input
+          id="manualToken"
+          placeholder="Token QR">
+
+        <button
+          id="submitToken"
+          class="secondary">
+
+          Validasi Token QR
+
+        </button>
+
+      </details>
+
+    </section>
+
+  </div>
+
+  <!-- PESERTA DIDIK -->
+
+  <div
+    id="studentPage"
+    class="page"
+    hidden>
+
+    <section
+      id="studentFormCard"
+      class="card">
+
+      <h2>👧 Pendaftaran Peserta Didik</h2>
+
+      <form id="studentForm">
+
+        <input id="sid" type="hidden">
+
+        <label>Nama lengkap *</label>
+
+        <input
+          id="sname"
+          required
+          maxlength="120"
+          placeholder="Nama peserta didik">
+
+        <label>Kelompok / Kelas</label>
+
+        <input
+          id="kelas"
+          maxlength="60"
+          list="classOptions"
+          placeholder="Pilih kelompok">
+
+        <datalist id="classOptions">
+
+          <option value="Kelompok A">
+
+          <option value="Kelompok B">
+
+        </datalist>
+
+        <label>WhatsApp orang tua</label>
+
+        <input
+          id="phone"
+          type="tel"
+          placeholder="08xxxxxxxxxx">
+
+        <label>
+
+          <input
+            id="active"
+            type="checkbox"
+            checked
+            style="width:auto">
+
+          Peserta didik aktif
+
+        </label>
+
+        <div class="flex">
+
+          <button id="saveStudent">
+
+            Simpan Peserta Didik
+
+          </button>
+
+          <button
+            id="resetStudent"
+            type="button"
+            class="secondary">
+
+            Tambah Baru
+
+          </button>
+
+        </div>
+
+      </form>
+
+      <div
+        id="studentMsg"
+        class="message">
+      </div>
+
+    </section>
+
+    <section class="card">
+
+      <h2>Database Peserta Didik</h2>
+
+      <input
+        id="search"
+        placeholder="🔍 Cari nama, ID atau kelompok">
+
+      <div class="scroll">
+
+        <table>
+
+          <thead>
+
+            <tr>
+
+              <th>Nama / ID</th>
+
+              <th>Kelompok</th>
+
+              <th>Status</th>
+
+              <th>Aksi</th>
+
+            </tr>
+
+          </thead>
+
+          <tbody id="studentList"></tbody>
+
+        </table>
+
+      </div>
+
+      <div id="studentCard" hidden>
+
+        <div class="decor">
+
+          🌈 ⭐ ☁️
+
+        </div>
+
+        <h2>TK TUNAS KARTINI</h2>
+
+        <p>Kartu Absensi Peserta Didik</p>
+
+        <div id="qr"></div>
+
+        <h3 id="cardName"></h3>
+
+        <span
+          id="cardId"
+          class="badge">
+        </span>
+
+        <p id="cardClass"></p>
+
+        <small>
+
+          Rajin belajar, ceria setiap hari!
+
+        </small>
+
+        <div class="decor">
+
+          🌻 📚 ✏️
+
+        </div>
+
+      </div>
+
+      <button
+        id="printCard"
+        hidden>
+
+        🖨 Cetak Kartu QR
+
+      </button>
+
+    </section>
+
+  </div>
+
+  <!-- LAPORAN -->
+
+  <div
+    id="reportPage"
+    class="page"
+    hidden>
+
+    <section class="card">
+
+      <h2>📊 Laporan Kehadiran</h2>
+
+      <div class="flex">
+
+        <div>
+
+          <label>Dari tanggal</label>
+
+          <input id="startDate" type="date">
+
+        </div>
+
+        <div>
+
+          <label>Sampai tanggal</label>
+
+          <input id="endDate" type="date">
+
+        </div>
+
+      </div>
+
+      <label>Peserta didik</label>
+
+      <select id="filterStudent">
+
+        <option value="">
+
+          Semua peserta didik
+
+        </option>
+
+      </select>
+
+      <div class="flex">
+
+        <button id="getReport">
+
+          Tampilkan Laporan
+
+        </button>
+
+        <button
+          id="exportCSV"
+          class="green">
+
+          Unduh CSV
+
+        </button>
+
+      </div>
+
+      <div
+        id="reportMsg"
+        class="message">
+      </div>
+
+      <div class="scroll">
+
+        <table>
+
+          <thead>
+
+            <tr>
+
+              <th>Tanggal</th>
+
+              <th>Nama</th>
+
+              <th>Status</th>
+
+              <th>Datang</th>
+
+              <th>Pulang</th>
+
+            </tr>
+
+          </thead>
+
+          <tbody id="reportList"></tbody>
+
+        </table>
+
+      </div>
+
+    </section>
+
+  </div>
+
+  <!-- PENGATURAN -->
+
+  <div
+    id="settingsPage"
+    class="page"
+    hidden>
+
+    <section class="card">
+
+      <h2>Keamanan Akun</h2>
+
+      <form id="passwordForm">
+
+        <label>Password lama</label>
+
+        <input
+          type="password"
+          id="oldPassword"
+          required>
+
+        <label>Password baru</label>
+
+        <input
+          type="password"
+          id="newPassword"
+          minlength="12"
+          maxlength="128"
+          required>
+
+        <button>
+
+          Ubah Password
+
+        </button>
+
+      </form>
+
+      <div
+        id="passwordMsg"
+        class="message">
+      </div>
+
+    </section>
+
+    <section
+      id="adminSettings"
+      class="card">
+
+      <h2>Tambah Akun Guru</h2>
+
+      <form id="userForm">
+
+        <label>Nama guru</label>
+
+        <input
+          id="teacherName"
+          required>
+
+        <label>Username</label>
+
+        <input
+          id="teacherUser"
+          required
+          minlength="3"
+          maxlength="40">
+
+        <label>Password</label>
+
+        <input
+          type="password"
+          id="teacherPass"
+          minlength="12"
+          maxlength="128"
+          required>
+
+        <label>Hak akses</label>
+
+        <select id="teacherRole">
+
+          <option value="Guru">Guru</option>
+
+          <option value="Admin">Admin</option>
+
+        </select>
+
+        <button>Daftarkan Akun</button>
+
+      </form>
+
+      <div
+        id="teacherMsg"
+        class="message">
+      </div>
+
+      <hr>
+
+      <h2>Database Google Sheets</h2>
+
+      <button
+        id="openDB"
+        class="secondary">
+
+        Tampilkan Link Database
+
+      </button>
+
+      <a
+        id="dbLink"
+        target="_blank"
+        rel="noopener"
+        hidden>
+
+        Buka Google Sheets
+
+      </a>
+
+    </section>
+
+  </div>
+
+</div>
 
 <footer>
 
   <b>SIHADIR - TK TUNAS KARTINI</b>
 
-  <p>
-    Satu Pindai, Sejuta Kepedulian.
-  </p>
+  <p>Satu Pindai, Sejuta Kepedulian.</p>
+
+  <small>Version 3.0</small>
 
 </footer>
 
@@ -482,38 +1387,27 @@ class="secondary">
 
 <script>
 
-/* =====================================================
-   KONFIGURASI
-   ===================================================== */
+/* ==========================================
+   01. KONFIGURASI
+   ========================================== */
 
 const $ = id => document.getElementById(id);
 
-const params = new URLSearchParams(
+let API = localStorage.getItem(
+  'SIHADIR_API'
+) || '';
 
-  location.hash.slice(1)
+let session = '';
 
-);
+let user = null;
 
-const appOrigin = params.get('origin') || '';
+let roster = [];
 
-const nonce = params.get('nonce') || '';
+let reports = [];
 
-const initialMode = params.get('mode');
-
-const trustedOrigin =
-
-  /^https:\/\/(?:[a-z0-9-]+\.)*googleusercontent\.com$/i
-
-    .test(appOrigin)
-
-  ||
-
-  appOrigin === 'https://script.google.com';
-
+let reportPeriod = '';
 
 let scanner = null;
-
-let connected = false;
 
 let busy = false;
 
@@ -521,39 +1415,457 @@ let changing = false;
 
 let lastCode = '';
 
-let lastTime = 0;
-
-let requestId = '';
-
-let responseTimer = null;
+let lastScanAt = 0;
 
 let audio = null;
 
-let total = 0;
+let currentPage = 'dashboardPage';
 
-let failed = 0;
+let lifecycle = 0;
 
-let activityCount = 0;
+$('apiInput').value = API;
 
-let handshakeTimer = null;
+$('configPanel').open = !API;
 
 
-if (
+/* ==========================================
+   02. API CONNECTION
+   ========================================== */
 
-  ['Datang', 'Pulang'].includes(initialMode)
+async function api(action, data) {
 
-) {
+  if (!API) {
 
-  $('mode').value = initialMode;
+    throw new Error(
+
+      'Konfigurasi URL Google Apps Script dahulu.'
+
+    );
+
+  }
+
+  const controller = new AbortController();
+
+  const timer = setTimeout(
+
+    () => controller.abort(),
+
+    45000
+
+  );
+
+  try {
+
+    const response = await fetch(API, {
+
+      method: 'POST',
+
+      redirect: 'follow',
+
+      credentials: 'omit',
+
+      headers: {
+
+        'Content-Type': 'text/plain;charset=UTF-8'
+
+      },
+
+      body: JSON.stringify({
+
+        action: action,
+
+        session: session,
+
+        ...(action === 'login'
+
+          ? data
+
+          : {data: data || {}})
+
+      }),
+
+      signal: controller.signal
+
+    });
+
+    if (!response.ok) {
+
+      throw new Error(
+
+        'HTTP Error ' + response.status
+
+      );
+
+    }
+
+    const text = await response.text();
+
+    let result;
+
+    try {
+
+      result = JSON.parse(text);
+
+    } catch (error) {
+
+      throw new Error(
+
+        'API tidak mengirim JSON. Periksa URL /exec dan pengaturan deployment.'
+
+      );
+
+    }
+
+    if (!result.success) {
+
+      throw new Error(result.message);
+
+    }
+
+    return result.data;
+
+  } catch (error) {
+
+    if (error.name === 'AbortError') {
+
+      throw new Error(
+
+        'Server tidak merespons. Periksa rekap sebelum mengulangi absensi.'
+
+      );
+
+    }
+
+    if (error instanceof TypeError) {
+
+      throw new Error(
+
+        'Koneksi API gagal. Periksa internet, URL /exec, deployment Anyone, atau pembatasan CORS.'
+
+      );
+
+    }
+
+    throw error;
+
+  } finally {
+
+    clearTimeout(timer);
+
+  }
 
 }
 
 
-/* =====================================================
-   JAM WIB
-   ===================================================== */
+function notify(id, text, type) {
 
-function clock() {
+  $(id).textContent = text;
+
+  $(id).className =
+
+    'message ' + (type || 'info');
+
+}
+
+
+$('saveApi').onclick = function() {
+
+  const url = $('apiInput').value.trim();
+
+  if (
+
+    !/^https:\/\/script\.google\.com\/macros\/s\/[a-zA-Z0-9_-]+\/exec$/
+      .test(url)
+
+  ) {
+
+    notify(
+
+      'loginMsg',
+
+      'Masukkan URL Web App yang berakhiran /exec.',
+
+      'error'
+
+    );
+
+    return;
+
+  }
+
+  API = url;
+
+  localStorage.setItem(
+
+    'SIHADIR_API', API
+
+  );
+
+  notify(
+
+    'loginMsg',
+
+    'URL disimpan. Silakan login.',
+
+    'success'
+
+  );
+
+};
+
+
+/* ==========================================
+   03. LOGIN
+   ========================================== */
+
+$('loginForm').onsubmit = async function(e) {
+
+  e.preventDefault();
+
+  $('loginButton').disabled = true;
+
+  notify(
+
+    'loginMsg',
+
+    'Memeriksa akun...',
+
+    'info'
+
+  );
+
+  try {
+
+    const result = await api('login', {
+
+      username: $('username').value.trim(),
+
+      password: $('password').value
+
+    });
+
+    session = result.session;
+
+    user = result.user;
+
+    $('password').value = '';
+
+    $('welcome').textContent =
+
+      'Selamat datang, ' + user.name;
+
+    $('role').textContent =
+
+      'Hak akses: ' + user.role;
+
+    $('adminSettings').hidden =
+
+      user.role !== 'Admin';
+
+    $('studentFormCard').hidden =
+
+      user.role !== 'Admin';
+
+    $('loginPage').hidden = true;
+
+    $('app').hidden = false;
+
+    await showPage('dashboardPage');
+
+    await refreshStudents();
+
+  } catch (error) {
+
+    notify(
+
+      'loginMsg',
+
+      error.message,
+
+      'error'
+
+    );
+
+    if (session) {
+
+      notify(
+
+        'globalMsg',
+
+        error.message,
+
+        'error'
+
+      );
+
+    }
+
+  } finally {
+
+    $('loginButton').disabled = false;
+
+  }
+
+};
+
+
+$('logout').onclick = async function() {
+
+  lifecycle++;
+
+  try {
+
+    await stopCamera();
+
+    await api('logout');
+
+  } catch (error) {
+
+    console.log(error);
+
+  } finally {
+
+    session = '';
+
+    user = null;
+
+    roster = [];
+
+    reports = [];
+
+    reportPeriod = '';
+
+    lastCode = '';
+
+    lastScanAt = 0;
+
+    $('dailyList').replaceChildren();
+
+    $('studentList').replaceChildren();
+
+    $('reportList').replaceChildren();
+
+    $('stats').replaceChildren();
+
+    $('qr').replaceChildren();
+
+    $('studentCard').hidden = true;
+
+    $('wa').hidden = true;
+
+    $('app').hidden = true;
+
+    $('loginPage').hidden = false;
+
+    notify(
+
+      'loginMsg',
+
+      'Anda telah keluar.',
+
+      'success'
+
+    );
+
+  }
+
+};
+
+
+/* ==========================================
+   04. NAVIGASI SATU HALAMAN
+   ========================================== */
+
+async function showPage(id) {
+
+  lifecycle++;
+
+  if (id !== 'attendancePage') {
+
+    await stopCamera();
+
+  }
+
+  currentPage = id;
+
+  document.querySelectorAll('.page')
+    .forEach(page => {
+
+      page.hidden = page.id !== id;
+
+    });
+
+  document.querySelectorAll('[data-page]')
+    .forEach(button => {
+
+      button.classList.toggle(
+
+        'selected',
+
+        button.dataset.page === id
+
+      );
+
+    });
+
+  window.scrollTo({
+
+    top: 0,
+
+    behavior: 'smooth'
+
+  });
+
+  if (id === 'dashboardPage') {
+
+    await loadDashboard();
+
+  }
+
+  if (id === 'studentPage') {
+
+    await refreshStudents();
+
+  }
+
+}
+
+
+document.querySelectorAll('[data-page]')
+  .forEach(button => {
+
+    button.onclick = async function() {
+
+      try {
+
+        await showPage(
+          button.dataset.page
+        );
+
+      } catch (error) {
+
+        notify(
+
+          'globalMsg',
+
+          error.message,
+
+          'error'
+
+        );
+
+      }
+
+    };
+
+  });
+
+
+/* ==========================================
+   05. JAM WIB
+   ========================================== */
+
+function updateClock() {
 
   $('clock').textContent =
 
@@ -579,456 +1891,223 @@ function clock() {
 
 }
 
-clock();
+updateClock();
 
-setInterval(clock, 1000);
-
-
-/* =====================================================
-   STATUS DAN NOTIFIKASI
-   ===================================================== */
-
-function message(text, type) {
-
-  $('message').textContent = text;
-
-  $('message').className =
-
-    'message ' + (type || 'info');
-
-}
+setInterval(updateClock, 1000);
 
 
-function connection(text, type) {
+/* ==========================================
+   06. DASHBOARD
+   ========================================== */
 
-  $('connection').textContent = text;
+function statusBadge(value) {
 
-  $('connection').className =
+  const span = document.createElement('span');
 
-    'connection ' + type;
+  span.className =
+
+    'badge ' + String(value).toLowerCase();
+
+  span.textContent = value;
+
+  return span;
 
 }
 
 
-function addActivity(text, success) {
+async function loadDashboard() {
 
-  if (activityCount === 0) {
+  const data = await api('dashboard');
 
-    $('activities').replaceChildren();
+  const stats = data.stats;
 
-  }
+  $('stats').replaceChildren();
 
-  activityCount++;
+  const cards = [
 
-  const div = document.createElement('div');
+    ['Peserta Didik',stats.total,'#2563eb'],
 
-  div.className = 'activity';
+    ['Hadir',stats.hadir,'#16a34a'],
 
-  div.style.color = success
+    ['Izin',stats.izin,'#d97706'],
 
-    ? '#166534'
+    ['Sakit',stats.sakit,'#ea580c'],
 
-    : '#991b1b';
+    ['Alfa',stats.alfa,'#dc2626'],
 
-  div.textContent =
+    ['Belum Hadir',stats.belum,'#64748b'],
 
-    (success ? '✅ ' : '❌ ') + text;
+    ['Sudah Pulang',stats.pulang,'#0891b2']
 
-  $('activities').prepend(div);
+  ];
 
-  while ($('activities').children.length > 30) {
+  cards.forEach(item => {
 
-    $('activities').lastElementChild.remove();
+    const box = document.createElement('div');
 
-  }
+    box.className = 'tile';
 
-}
+    const value = document.createElement('b');
 
+    value.textContent = item[1];
 
-/* =====================================================
-   KONEKSI KE APPS SCRIPT
-   ===================================================== */
+    value.style.color = item[2];
 
-function connect() {
+    const label = document.createElement('small');
 
-  if (
+    label.textContent = item[0];
 
-    !trustedOrigin ||
+    box.append(value, label);
 
-    !nonce ||
+    $('stats').append(box);
 
-    !window.opener ||
+  });
 
-    window.opener.closed
+  $('dailyList').replaceChildren();
 
-  ) {
+  const previous = $('manualStudent').value;
 
-    connection(
+  $('manualStudent').replaceChildren(
 
-      'Scanner belum terhubung. Buka melalui aplikasi SIHADIR.',
-
-      'error'
-
-    );
-
-    return;
-
-  }
-
-  window.opener.postMessage({
-
-    type: 'SIHADIR_READY',
-
-    nonce: nonce
-
-  }, appOrigin);
-
-}
-
-
-window.addEventListener('message', function(event) {
-
-  if (
-
-    !trustedOrigin ||
-
-    event.origin !== appOrigin ||
-
-    event.source !== window.opener
-
-  ) return;
-
-
-  const data = event.data;
-
-  if (
-
-    !data ||
-
-    data.nonce !== nonce
-
-  ) return;
-
-
-  if (data.type === 'SIHADIR_CONNECTED') {
-
-    connected = true;
-
-    clearInterval(handshakeTimer);
-
-    connection(
-
-      '● Terhubung ke SIHADIR',
-
-      'success'
-
-    );
-
-    return;
-
-  }
-
-
-  if (
-
-    data.type !== 'SIHADIR_RESULT' ||
-
-    data.requestId !== requestId
-
-  ) return;
-
-
-  clearTimeout(responseTimer);
-
-  busy = false;
-
-  $('copy').hidden = true;
-
-
-  if (data.success) {
-
-    total++;
-
-    $('total').textContent = total;
-
-    message(
-
-      '✅ ABSENSI BERHASIL\n\n' +
-
-      data.message,
-
-      'success'
-
-    );
-
-    addActivity(data.message, true);
-
-    beep();
-
-  } else {
-
-    failed++;
-
-    $('failed').textContent = failed;
-
-    message(data.message, 'error');
-
-    addActivity(data.message, false);
-
-  }
-
-  requestId = '';
-
-});
-
-
-let attempts = 0;
-
-handshakeTimer = setInterval(function() {
-
-  if (connected || attempts >= 10) {
-
-    clearInterval(handshakeTimer);
-
-    if (!connected) {
-
-      connection(
-
-        'Koneksi antartab belum berhasil. Gunakan salin token jika diperlukan.',
-
-        'error'
-
-      );
-
-    }
-
-    return;
-
-  }
-
-  attempts++;
-
-  connect();
-
-}, 1000);
-
-connect();
-
-
-/* =====================================================
-   KIRIM HASIL QR
-   ===================================================== */
-
-function processQR(code) {
-
-  code = String(code || '').trim();
-
-  if (
-
-    !code ||
-
-    code.length > 200 ||
-
-    busy
-
-  ) return;
-
-
-  const now = Date.now();
-
-  if (
-
-    code === lastCode &&
-
-    now - lastTime < 7000
-
-  ) return;
-
-
-  lastCode = code;
-
-  lastTime = now;
-
-
-  if (
-
-    !connected ||
-
-    !window.opener ||
-
-    window.opener.closed
-
-  ) {
-
-    message(
-
-      'QR terbaca, tetapi aplikasi utama belum terhubung. Salin token dan tempel pada SIHADIR.',
-
-      'info'
-
-    );
-
-    $('copy').hidden = false;
-
-    return;
-
-  }
-
-
-  busy = true;
-
-  requestId = crypto.randomUUID
-
-    ? crypto.randomUUID()
-
-    : String(Date.now()) +
-
-      Math.random().toString(36);
-
-
-  message(
-
-    'QR terbaca. Menunggu validasi database...',
-
-    'info'
+    new Option(
+      'Pilih peserta didik', ''
+    )
 
   );
 
+  data.students.forEach(student => {
 
-  window.opener.postMessage({
+    const row = $('dailyList').insertRow();
 
-    type: 'SIHADIR_QR',
+    row.insertCell().textContent =
 
-    nonce: nonce,
+      student.name;
 
-    requestId: requestId,
+    row.insertCell().append(
 
-    token: code,
+      statusBadge(student.status)
 
-    mode: $('mode').value
+    );
 
-  }, appOrigin);
+    row.insertCell().textContent =
+
+      student.arrival || '—';
+
+    row.insertCell().textContent =
+
+      student.departure || '—';
+
+    $('manualStudent').add(
+
+      new Option(
+
+        student.name,
+
+        student.id
+
+      )
+
+    );
+
+  });
+
+  $('manualStudent').value = previous;
+
+  if (!$('startDate').value) {
+
+    $('startDate').value = data.date;
+
+  }
+
+  if (!$('endDate').value) {
+
+    $('endDate').value = data.date;
+
+  }
+
+}
 
 
-  responseTimer = setTimeout(function() {
+$('refresh').onclick = async function() {
 
-    busy = false;
+  try {
 
-    requestId = '';
+    await loadDashboard();
 
-    $('copy').hidden = false;
+  } catch (error) {
 
-    message(
+    notify(
 
-      'Respons aplikasi utama belum diterima. Periksa dashboard sebelum mencoba ulang.',
+      'globalMsg',
+
+      error.message,
 
       'error'
 
     );
 
-  }, 30000);
-
-}
-
-
-/* =====================================================
-   SUARA BERHASIL
-   ===================================================== */
-
-function beep() {
-
-  try {
-
-    if (!audio) return;
-
-    const oscillator = audio.createOscillator();
-
-    const gain = audio.createGain();
-
-    oscillator.connect(gain);
-
-    gain.connect(audio.destination);
-
-    oscillator.frequency.value = 880;
-
-    gain.gain.value = 0.1;
-
-    oscillator.start();
-
-    oscillator.stop(
-
-      audio.currentTime + 0.18
-
-    );
-
-    if (navigator.vibrate) {
-
-      navigator.vibrate(100);
-
-    }
-
-  } catch (error) {
-
-    console.log(error);
-
   }
 
-}
+};
 
 
-/* =====================================================
-   PENANGANAN ERROR KAMERA
-   ===================================================== */
+/* ==========================================
+   07. LIVE CAMERA
+   ========================================== */
 
 function cameraError(error) {
 
-  const text = error.message || String(error);
+  const detail = error.message || String(error);
 
-  let help = '';
+  let help;
 
   if (
 
-    /NotAllowedError|permission denied/i.test(text)
+    /NotAllowedError|permission|denied/i
+
+      .test(detail)
 
   ) {
 
     help =
 
-      'Izin kamera ditolak. Klik pengaturan situs pada browser dan izinkan kamera.';
+      'Izinkan akses kamera melalui pengaturan browser.';
 
   } else if (
 
-    /NotFoundError|device not found/i.test(text)
+    /NotFoundError|not found/i.test(detail)
 
   ) {
 
     help =
 
-      'Kamera tidak ditemukan. Pastikan webcam terpasang.';
+      'Kamera tidak ditemukan. Pastikan webcam tersedia.';
 
   } else if (
 
-    /NotReadableError|track start/i.test(text)
+    /NotReadableError|track start/i.test(detail)
 
   ) {
 
     help =
 
-      'Kamera mungkin sedang digunakan aplikasi lain.';
+      'Tutup aplikasi lain yang menggunakan kamera.';
 
   } else {
 
     help =
 
-      'Periksa kamera, koneksi HTTPS dan browser.';
+      'Periksa koneksi, HTTPS dan perangkat kamera.';
 
   }
 
-  message(
+  notify(
 
-    'Kamera gagal dibuka.\n\n' +
+    'scanMsg',
 
-    help + '\n\nDetail: ' + text,
+    'Kamera tidak dapat dibuka.\n\n' +
+
+    help + '\n\nDetail: ' + detail,
 
     'error'
 
@@ -1037,9 +2116,24 @@ function cameraError(error) {
 }
 
 
-/* =====================================================
-   DETEKSI KAMERA
-   ===================================================== */
+async function stopCamera() {
+
+  if (scanner && scanner.isScanning) {
+
+    await scanner.stop();
+
+  }
+
+  $('reader').hidden = true;
+
+  $('placeholder').hidden = false;
+
+  $('start').hidden = false;
+
+  $('stop').hidden = true;
+
+}
+
 
 $('detect').onclick = async function() {
 
@@ -1051,45 +2145,21 @@ $('detect').onclick = async function() {
 
   try {
 
+    await stopCamera();
+
     if (!window.Html5Qrcode) {
 
       throw new Error(
 
-        'Library QR gagal dimuat.'
+        'Library scanner tidak termuat.'
 
       );
 
     }
-
-    if (!window.isSecureContext) {
-
-      throw new Error(
-
-        'Scanner harus dibuka melalui HTTPS.'
-
-      );
-
-    }
-
-    if (scanner && scanner.isScanning) {
-
-      await scanner.stop();
-
-    }
-
-    $('stop').hidden = true;
-
-    $('start').hidden = false;
-
-    $('reader').hidden = true;
-
-    $('placeholder').hidden = false;
-
 
     const devices =
 
       await Html5Qrcode.getCameras();
-
 
     $('device').replaceChildren(
 
@@ -1097,16 +2167,13 @@ $('detect').onclick = async function() {
 
     );
 
-
-    devices.forEach(function(device, index) {
+    devices.forEach((device, i) => {
 
       $('device').add(
 
         new Option(
 
-          device.label ||
-
-          'Kamera ' + (index + 1),
+          device.label || 'Kamera ' + (i + 1),
 
           device.id
 
@@ -1116,23 +2183,13 @@ $('detect').onclick = async function() {
 
     });
 
+    notify(
 
-    if (!devices.length) {
-
-      throw new Error(
-
-        'Tidak ditemukan kamera.'
-
-      );
-
-    }
-
-
-    message(
+      'scanMsg',
 
       devices.length +
 
-      ' kamera ditemukan. Pilih perangkat kamera.',
+        ' kamera ditemukan.',
 
       'success'
 
@@ -1153,15 +2210,37 @@ $('detect').onclick = async function() {
 };
 
 
-/* =====================================================
-   MEMBUKA LIVE CAMERA
-   ===================================================== */
-
 $('start').onclick = async function() {
 
   if (changing) return;
 
+  if (
+
+    !['Datang','Pulang'].includes(
+
+      $('mode').value
+
+    )
+
+  ) {
+
+    notify(
+
+      'scanMsg',
+
+      'Pilih mode kedatangan atau kepulangan.',
+
+      'error'
+
+    );
+
+    return;
+
+  }
+
   changing = true;
+
+  const generation = lifecycle;
 
   $('start').disabled = true;
 
@@ -1173,7 +2252,17 @@ $('start').onclick = async function() {
 
       throw new Error(
 
-        'Akses kamera membutuhkan HTTPS.'
+        'Kamera membutuhkan koneksi HTTPS.'
+
+      );
+
+    }
+
+    if (!window.Html5Qrcode) {
+
+      throw new Error(
+
+        'Library scanner belum termuat.'
 
       );
 
@@ -1189,22 +2278,11 @@ $('start').onclick = async function() {
 
       throw new Error(
 
-        'Browser tidak mendukung akses kamera.'
+        'Browser tidak mendukung kamera.'
 
       );
 
     }
-
-    if (!window.Html5Qrcode) {
-
-      throw new Error(
-
-        'Library pemindai QR belum dimuat.'
-
-      );
-
-    }
-
 
     try {
 
@@ -1224,11 +2302,9 @@ $('start').onclick = async function() {
 
     }
 
-
     $('reader').hidden = false;
 
     $('placeholder').hidden = true;
-
 
     scanner = scanner ||
 
@@ -1242,16 +2318,15 @@ $('start').onclick = async function() {
 
       });
 
-
     const config = {
 
       fps: 10,
 
-      qrbox: function(width, height) {
+      qrbox: function(width,height) {
 
         const size = Math.floor(
 
-          Math.min(width, height) * 0.75
+          Math.min(width,height) * .75
 
         );
 
@@ -1267,15 +2342,13 @@ $('start').onclick = async function() {
 
     };
 
-
-    const selected = $('device').value;
-
+    const device = $('device').value;
 
     try {
 
       await scanner.start(
 
-        selected || {
+        device || {
 
           facingMode: 'environment'
 
@@ -1285,7 +2358,7 @@ $('start').onclick = async function() {
 
         processQR,
 
-        function() {}
+        () => {}
 
       );
 
@@ -1293,9 +2366,9 @@ $('start').onclick = async function() {
 
       if (
 
-        selected ||
+        device ||
 
-        /NotAllowedError|permission|denied/i
+        /permission|notallowed|denied/i
 
           .test(String(error))
 
@@ -1305,34 +2378,45 @@ $('start').onclick = async function() {
 
       }
 
-
       await scanner.start(
 
-        {
-
-          facingMode: 'user'
-
-        },
+        {facingMode: 'user'},
 
         config,
 
         processQR,
 
-        function() {}
+        () => {}
 
       );
 
     }
 
+    if (
+
+      generation !== lifecycle ||
+
+      !session ||
+
+      currentPage !== 'attendancePage'
+
+    ) {
+
+      await stopCamera();
+
+      return;
+
+    }
 
     $('start').hidden = true;
 
     $('stop').hidden = false;
 
+    notify(
 
-    message(
+      'scanMsg',
 
-      'Kamera aktif. Arahkan QR ke area pemindai.',
+      'Kamera aktif. Arahkan kartu QR ke area pemindai.',
 
       'success'
 
@@ -1359,38 +2443,17 @@ $('start').onclick = async function() {
 };
 
 
-/* =====================================================
-   MENUTUP KAMERA
-   ===================================================== */
-
 $('stop').onclick = async function() {
-
-  if (changing) return;
-
-  changing = true;
-
-  $('stop').disabled = true;
 
   try {
 
-    if (scanner && scanner.isScanning) {
+    await stopCamera();
 
-      await scanner.stop();
+    notify(
 
-    }
+      'scanMsg',
 
-    $('reader').hidden = true;
-
-    $('placeholder').hidden = false;
-
-    $('start').hidden = false;
-
-    $('stop').hidden = true;
-
-
-    message(
-
-      'Kamera telah ditutup.',
+      'Kamera ditutup.',
 
       'info'
 
@@ -1400,28 +2463,32 @@ $('stop').onclick = async function() {
 
     cameraError(error);
 
-  } finally {
-
-    changing = false;
-
-    $('stop').disabled = false;
-
   }
 
 };
 
 
-$('device').onchange = function() {
+$('device').onchange = async function() {
 
-  if (scanner && scanner.isScanning) {
+  if (changing) return;
 
-    message(
+  try {
 
-      'Tutup kamera, kemudian buka kembali untuk menggunakan kamera pilihan.',
+    await stopCamera();
+
+    notify(
+
+      'scanMsg',
+
+      'Kamera dipilih. Tekan Buka Kamera.',
 
       'info'
 
     );
+
+  } catch (error) {
+
+    cameraError(error);
 
   }
 
@@ -1432,14 +2499,291 @@ $('mode').onchange = function() {
 
   lastCode = '';
 
-  lastTime = 0;
+  lastScanAt = 0;
 
 };
 
 
-/* =====================================================
-   SCAN DARI FOTO
-   ===================================================== */
+function processQR(code) {
+
+  if (
+
+    busy ||
+
+    changing ||
+
+    !session ||
+
+    currentPage !== 'attendancePage'
+
+  ) return;
+
+  if (
+
+    !['Datang','Pulang'].includes(
+
+      $('mode').value
+
+    )
+
+  ) return;
+
+  const now = Date.now();
+
+  if (
+
+    code === lastCode &&
+
+    now - lastScanAt < 10000
+
+  ) return;
+
+  lastCode = code;
+
+  lastScanAt = now;
+
+  saveAttendance(code,false);
+
+}
+
+
+/* ==========================================
+   08. NOTIFIKASI SUARA
+   ========================================== */
+
+function beep() {
+
+  try {
+
+    if (!audio) return;
+
+    const oscillator =
+
+      audio.createOscillator();
+
+    const gain = audio.createGain();
+
+    oscillator.connect(gain);
+
+    gain.connect(audio.destination);
+
+    oscillator.frequency.value = 880;
+
+    gain.gain.value = .08;
+
+    oscillator.start();
+
+    oscillator.stop(
+
+      audio.currentTime + .2
+
+    );
+
+    if (navigator.vibrate) {
+
+      navigator.vibrate(100);
+
+    }
+
+  } catch (error) {
+
+    console.log(error);
+
+  }
+
+}
+
+
+/* ==========================================
+   09. SIMPAN ABSENSI
+   ========================================== */
+
+async function saveAttendance(code,manual) {
+
+  if (!code || busy || !session) return;
+
+  busy = true;
+
+  $('manual').disabled = true;
+
+  $('wa').hidden = true;
+
+  const generation = lifecycle;
+
+  notify(
+
+    'scanMsg',
+
+    'Memproses absensi...',
+
+    'info'
+
+  );
+
+  try {
+
+    const result = await api('attendance', {
+
+      code: code,
+
+      manual: manual,
+
+      mode: $('mode').value,
+
+      note: $('note').value
+
+    });
+
+    if (!session || generation !== lifecycle) {
+
+      return;
+
+    }
+
+    beep();
+
+    notify(
+
+      'scanMsg',
+
+      '✅ ABSENSI BERHASIL\n\n' +
+
+      result.name + '\n' +
+
+      'Status: ' + result.mode + '\n' +
+
+      'Waktu: ' + result.time + ' WIB',
+
+      'success'
+
+    );
+
+    let phone = String(
+
+      result.phone || ''
+
+    ).replace(/\D/g,'');
+
+    if (phone.startsWith('0')) {
+
+      phone = '62' + phone.slice(1);
+
+    }
+
+    if (/^62\d{8,14}$/.test(phone)) {
+
+      const text =
+
+        'Assalamu’alaikum Ayah/Bunda.\n\n' +
+
+        'Informasi kehadiran TK Tunas Kartini.\n\n' +
+
+        'Nama: ' + result.name + '\n' +
+
+        'Status: ' + result.mode + '\n' +
+
+        'Tanggal: ' + result.date + '\n' +
+
+        'Waktu: ' + result.time + ' WIB\n\n' +
+
+        'Terima kasih.\nTK Tunas Kartini';
+
+      $('wa').href =
+
+        'https://wa.me/' + phone +
+
+        '?text=' + encodeURIComponent(text);
+
+      $('wa').hidden = false;
+
+    }
+
+    $('note').value = '';
+
+    $('manualToken').value = '';
+
+    try {
+
+      await loadDashboard();
+
+    } catch (error) {
+
+      notify(
+
+        'globalMsg',
+
+        'Absensi tercatat, tetapi rekap belum berhasil diperbarui.',
+
+        'error'
+
+      );
+
+    }
+
+  } catch (error) {
+
+    notify(
+
+      'scanMsg',
+
+      error.message,
+
+      'error'
+
+    );
+
+  } finally {
+
+    busy = false;
+
+    $('manual').disabled = false;
+
+  }
+
+}
+
+
+$('manual').onclick = function() {
+
+  const id = $('manualStudent').value;
+
+  if (!id) {
+
+    notify(
+
+      'scanMsg',
+
+      'Pilih peserta didik terlebih dahulu.',
+
+      'error'
+
+    );
+
+    return;
+
+  }
+
+  saveAttendance(id,true);
+
+};
+
+
+$('submitToken').onclick = function() {
+
+  saveAttendance(
+
+    $('manualToken').value.trim(),
+
+    false
+
+  );
+
+};
+
+
+/* ==========================================
+   10. SCAN DARI FOTO
+   ========================================== */
 
 $('photo').onclick = function() {
 
@@ -1458,52 +2802,29 @@ $('file').onchange = async function(event) {
 
   try {
 
-    if (!window.Html5Qrcode) {
-
-      throw new Error(
-
-        'Library QR belum dimuat.'
-
-      );
-
-    }
-
-
-    if (scanner && scanner.isScanning) {
-
-      await scanner.stop();
-
-    }
-
-
-    $('start').hidden = false;
-
-    $('stop').hidden = true;
+    await stopCamera();
 
     $('reader').hidden = false;
 
     $('placeholder').hidden = true;
 
-
     scanner = scanner ||
 
       new Html5Qrcode('reader');
 
+    const code =
 
-    const result =
+      await scanner.scanFile(file,true);
 
-      await scanner.scanFile(file, true);
-
-
-    processQR(result);
+    await saveAttendance(code,false);
 
   } catch (error) {
 
-    message(
+    notify(
 
-      'QR tidak berhasil dibaca. Pastikan foto jelas dan QR terlihat utuh.\n\n' +
+      'scanMsg',
 
-      (error.message || String(error)),
+      'QR gagal dibaca. ' + error.message,
 
       'error'
 
@@ -1520,21 +2841,336 @@ $('file').onchange = async function(event) {
 };
 
 
-/* =====================================================
-   SALIN TOKEN SEBAGAI CADANGAN
-   ===================================================== */
+/* ==========================================
+   11. DATA PESERTA DIDIK
+   ========================================== */
 
-$('copy').onclick = async function() {
+async function refreshStudents() {
 
-  if (!lastCode) return;
+  roster = await api('students');
+
+  const selected = $('filterStudent').value;
+
+  $('filterStudent').replaceChildren(
+
+    new Option('Semua peserta didik','')
+
+  );
+
+  roster.forEach(student => {
+
+    $('filterStudent').add(
+
+      new Option(
+
+        student.name,
+
+        student.id
+
+      )
+
+    );
+
+  });
+
+  $('filterStudent').value = selected;
+
+  renderStudents();
+
+}
+
+
+function renderStudents() {
+
+  const query = $('search')
+    .value.toLowerCase();
+
+  $('studentList').replaceChildren();
+
+  roster.filter(student =>
+
+    (
+
+      student.name + ' ' +
+
+      student.id + ' ' +
+
+      student.kelas
+
+    ).toLowerCase().includes(query)
+
+  ).forEach(student => {
+
+    const row = $('studentList').insertRow();
+
+    row.insertCell().textContent =
+
+      student.name + ' / ' + student.id;
+
+    row.insertCell().textContent =
+
+      student.kelas || '—';
+
+    row.insertCell().textContent =
+
+      student.active ? 'Aktif' : 'Nonaktif';
+
+    const cell = row.insertCell();
+
+    const qr = document.createElement('button');
+
+    qr.textContent = 'Kartu QR';
+
+    qr.onclick = () => showCard(student);
+
+    if (user && user.role === 'Admin') {
+
+      const edit =
+
+        document.createElement('button');
+
+      edit.textContent = 'Edit';
+
+      edit.className = 'secondary';
+
+      edit.onclick = () => editStudent(student);
+
+      cell.append(edit);
+
+    }
+
+    cell.append(qr);
+
+  });
+
+}
+
+
+$('search').oninput = renderStudents;
+
+
+function editStudent(student) {
+
+  $('sid').value = student.id;
+
+  $('sname').value = student.name;
+
+  $('kelas').value = student.kelas;
+
+  $('phone').value = student.phone;
+
+  $('active').checked = student.active;
+
+  $('studentFormCard').scrollIntoView({
+
+    behavior: 'smooth'
+
+  });
+
+}
+
+
+$('resetStudent').onclick = function() {
+
+  $('studentForm').reset();
+
+  $('sid').value = '';
+
+  $('active').checked = true;
+
+};
+
+
+$('studentForm').onsubmit = async function(e) {
+
+  e.preventDefault();
+
+  $('saveStudent').disabled = true;
 
   try {
 
-    await navigator.clipboard.writeText(lastCode);
+    const result = await api('saveStudent',{
 
-    message(
+      id: $('sid').value,
 
-      'Token disalin. Tempel pada kolom token QR di aplikasi SIHADIR.',
+      name: $('sname').value,
+
+      kelas: $('kelas').value,
+
+      phone: $('phone').value,
+
+      active: $('active').checked
+
+    });
+
+    $('resetStudent').click();
+
+    notify(
+
+      'studentMsg',
+
+      '✅ Berhasil disimpan: ' +
+
+      result.name + ' (' + result.id + ')',
+
+      'success'
+
+    );
+
+    await refreshStudents();
+
+    await loadDashboard();
+
+  } catch (error) {
+
+    notify(
+
+      'studentMsg',
+
+      error.message,
+
+      'error'
+
+    );
+
+  } finally {
+
+    $('saveStudent').disabled = false;
+
+  }
+
+};
+
+
+/* ==========================================
+   12. GENERATOR KARTU QR
+   ========================================== */
+
+function showCard(student) {
+
+  if (!window.QRCode) {
+
+    notify(
+
+      'globalMsg',
+
+      'Generator QR belum berhasil dimuat.',
+
+      'error'
+
+    );
+
+    return;
+
+  }
+
+  $('qr').replaceChildren();
+
+  new QRCode($('qr'), {
+
+    text: student.token,
+
+    width: 192,
+
+    height: 192,
+
+    colorDark: '#000000',
+
+    colorLight: '#ffffff',
+
+    correctLevel: QRCode.CorrectLevel.M
+
+  });
+
+  $('cardName').textContent = student.name;
+
+  $('cardId').textContent = student.id;
+
+  $('cardClass').textContent =
+
+    student.kelas || '';
+
+  $('studentCard').hidden = false;
+
+  $('printCard').hidden = false;
+
+  $('studentCard').scrollIntoView({
+
+    behavior: 'smooth',
+
+    block: 'center'
+
+  });
+
+}
+
+
+$('printCard').onclick = function() {
+
+  window.print();
+
+};
+
+
+/* ==========================================
+   13. LAPORAN
+   ========================================== */
+
+$('getReport').onclick = async function() {
+
+  $('getReport').disabled = true;
+
+  reports = [];
+
+  $('reportList').replaceChildren();
+
+  try {
+
+    const start = $('startDate').value;
+
+    const end = $('endDate').value;
+
+    reports = await api('history',{
+
+      start: start,
+
+      end: end,
+
+      id: $('filterStudent').value
+
+    });
+
+    reportPeriod = start + '_' + end;
+
+    reports.forEach(record => {
+
+      const row = $('reportList').insertRow();
+
+      [
+
+        record[0],
+
+        record[2],
+
+        record[3],
+
+        record[4] || '—',
+
+        record[5] || '—'
+
+      ].forEach(value => {
+
+        row.insertCell().textContent = value;
+
+      });
+
+    });
+
+    notify(
+
+      'reportMsg',
+
+      reports.length + ' catatan ditemukan.',
 
       'success'
 
@@ -1542,11 +3178,165 @@ $('copy').onclick = async function() {
 
   } catch (error) {
 
-    window.prompt(
+    notify(
 
-      'Salin token QR berikut:',
+      'reportMsg',
 
-      lastCode
+      error.message,
+
+      'error'
+
+    );
+
+  } finally {
+
+    $('getReport').disabled = false;
+
+  }
+
+};
+
+
+$('exportCSV').onclick = function() {
+
+  if (!reports.length) {
+
+    notify(
+
+      'reportMsg',
+
+      'Tampilkan laporan terlebih dahulu.',
+
+      'error'
+
+    );
+
+    return;
+
+  }
+
+  function escapeCSV(value) {
+
+    let text = String(value || '');
+
+    if (/^[=+@-]/.test(text)) {
+
+      text = "'" + text;
+
+    }
+
+    return '"' +
+
+      text.replace(/"/g,'""') +
+
+      '"';
+
+  }
+
+  const data = [
+
+    [
+
+      'Tanggal',
+
+      'ID',
+
+      'Nama',
+
+      'Status',
+
+      'Datang',
+
+      'Pulang',
+
+      'Catatan',
+
+      'Petugas'
+
+    ],
+
+    ...reports
+
+  ];
+
+  const csv = data.map(
+
+    row => row.map(escapeCSV).join(',')
+
+  ).join('\r\n');
+
+  const url = URL.createObjectURL(
+
+    new Blob(
+
+      ['\ufeff' + csv],
+
+      {type:'text/csv;charset=utf-8;'}
+
+    )
+
+  );
+
+  const a = document.createElement('a');
+
+  a.href = url;
+
+  a.download =
+
+    'SIHADIR_' + reportPeriod + '.csv';
+
+  a.click();
+
+  setTimeout(
+
+    () => URL.revokeObjectURL(url),
+
+    1000
+
+  );
+
+};
+
+
+/* ==========================================
+   14. PENGATURAN AKUN
+   ========================================== */
+
+$('passwordForm').onsubmit = async function(e) {
+
+  e.preventDefault();
+
+  try {
+
+    await api('changePassword',{
+
+      oldPassword: $('oldPassword').value,
+
+      newPassword: $('newPassword').value
+
+    });
+
+    $('passwordForm').reset();
+
+    notify(
+
+      'passwordMsg',
+
+      'Password berhasil diubah.',
+
+      'success'
+
+    );
+
+  } catch (error) {
+
+    notify(
+
+      'passwordMsg',
+
+      error.message,
+
+      'error'
 
     );
 
@@ -1555,39 +3345,72 @@ $('copy').onclick = async function() {
 };
 
 
-/* =====================================================
-   KEMBALI KE APLIKASI
-   ===================================================== */
+$('userForm').onsubmit = async function(e) {
 
-$('return').onclick = async function() {
+  e.preventDefault();
 
   try {
 
-    if (scanner && scanner.isScanning) {
+    await api('createUser',{
 
-      await scanner.stop();
+      name: $('teacherName').value,
 
-    }
+      username: $('teacherUser').value,
+
+      password: $('teacherPass').value,
+
+      role: $('teacherRole').value
+
+    });
+
+    $('userForm').reset();
+
+    notify(
+
+      'teacherMsg',
+
+      'Akun guru berhasil dibuat.',
+
+      'success'
+
+    );
 
   } catch (error) {
 
-    console.log(error);
+    notify(
+
+      'teacherMsg',
+
+      error.message,
+
+      'error'
+
+    );
 
   }
 
-  if (window.opener && !window.opener.closed) {
+};
 
-    window.opener.focus();
 
-    window.close();
+$('openDB').onclick = async function() {
 
-  } else {
+  try {
 
-    message(
+    const url = await api('database');
 
-      'Silakan kembali ke tab aplikasi SIHADIR.',
+    $('dbLink').href = url;
 
-      'info'
+    $('dbLink').hidden = false;
+
+  } catch (error) {
+
+    notify(
+
+      'globalMsg',
+
+      error.message,
+
+      'error'
 
     );
 
